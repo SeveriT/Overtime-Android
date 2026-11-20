@@ -25,6 +25,7 @@ fun BoxScope.OverlayShowView(
     currentChapterIndex: Int,
     onChapterSelected: (Chapter) -> Unit,
     onDismiss: () -> Unit = {},
+    onShowOverlay: (OverlayView) -> Unit = {},
     onVideoDecoderModeSelected: (DecoderMode) -> Unit = {},
     onAudioDecoderModeSelected: (DecoderMode) -> Unit = {},
     onSelectSubtitleClick: () -> Unit = {},
@@ -91,6 +92,11 @@ fun BoxScope.OverlayShowView(
 
     StreamInfoView(show = overlayView == OverlayView.STREAM_INFO)
 
+    MoreOptionsView(
+        show = overlayView == OverlayView.MORE_OPTIONS,
+        onOptionClick = onShowOverlay,
+    )
+
     ChaptersView(
         show = overlayView == OverlayView.CHAPTERS,
         chapters = chapters,
@@ -112,4 +118,5 @@ enum class OverlayView {
     CHAPTERS,
     FAVOURITES,
     STREAM_INFO,
+    MORE_OPTIONS,
 }
