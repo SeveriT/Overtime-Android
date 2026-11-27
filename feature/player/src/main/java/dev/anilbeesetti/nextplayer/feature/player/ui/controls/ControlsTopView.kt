@@ -27,6 +27,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import dev.anilbeesetti.nextplayer.core.ui.R
@@ -50,8 +52,9 @@ fun ControlsTopView(
     modifier: Modifier = Modifier,
     title: String,
     videoDecoderMode: DecoderMode?,
-    isLiveTv: Boolean = false,
+    inlineActionCount: Int,
     onBackClick: () -> Unit = {},
+    isLiveTv: Boolean = false,
     onDecoderClick: () -> Unit = {},
     onFavouritesClick: () -> Unit = {},
     onAudioClick: () -> Unit = {},
@@ -61,131 +64,137 @@ fun ControlsTopView(
     onInfoClick: () -> Unit = {},
 ) {
     val firstControlFocusRequester = remember { FocusRequester() }
-    val systemBarsPadding = WindowInsets.systemBars.union(
-        WindowInsets.displayCutout,
-    ).asPaddingValues()
+    val systemBarsPadding = topControlsInsets.asPaddingValues()
     val decoderDescription = stringResource(R.string.select_decoders)
     val favouritesDescription = stringResource(R.string.live_tv_favourites)
     val streamInfoDescription = stringResource(R.string.stream_info)
     // Add top spacing only when the system bars don't already provide it (e.g. on TV / landscape).
     val extraTopPadding = if (systemBarsPadding.calculateTopPadding() == 0.dp) 16.dp else 0.dp
-    BoxWithConstraints(
+    Row(
         modifier = modifier
             .padding(systemBarsPadding.copy(bottom = 0.dp))
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = TopControlsHorizontalPadding)
             .padding(bottom = 16.dp)
-            .padding(top = extraTopPadding),
+            .padding(top = extraTopPadding)
+            .fillMaxWidth()
+            .focusProperties { onEnter = { firstControlFocusRequester.requestFocus() } }
+            .focusGroup(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // Keep room for the title; actions that don't fit move to the "More" overlay.
-        val actionSlots = ((maxWidth - FixedContentWidth - MinTitleWidth) / ActionSlotWidth).toInt()
-        val inlineActionCount = (actionSlots - 1).coerceAtLeast(0)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusProperties { onEnter = { firstControlFocusRequester.requestFocus() } }
-                .focusGroup(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            PlayerButton(onClick = onBackClick) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_arrow_left),
-                    contentDescription = null,
-                )
-            }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium.copy(lineBreak = LineBreak.Heading),
-                color = Color.White,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(weight = 1f),
+        PlayerButton(onClick = onBackClick) {
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_left),
+                contentDescription = null,
             )
+        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium.copy(lineBreak = LineBreak.Heading),
+            color = Color.White,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(weight = 1f),
+        )
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                // Overtime: on live TV the decoder button makes way for the favourite channels.
-                if (isLiveTv) {
-                    PlayerButton(
-                        modifier = Modifier
-                            .semantics { contentDescription = favouritesDescription }
-                            .focusRequester(focusRequester = firstControlFocusRequester),
-                        onClick = onFavouritesClick,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Star,
-                            contentDescription = null,
-                        )
-                    }
-                } else {
-                    PlayerButton(
-                        modifier = Modifier
-                            .semantics { contentDescription = decoderDescription }
-                            .focusRequester(focusRequester = firstControlFocusRequester),
-                        onClick = onDecoderClick,
-                    ) {
-                        Text(
-                            text = stringResource((videoDecoderMode ?: DecoderMode.HARDWARE).labelRes),
-                            style = MaterialTheme.typography.labelLarge,
-                            maxLines = 1,
-                        )
-                    }
-                }
-                if (inlineActionCount >= 1) {
-                    PlayerButton(onClick = onPlaylistClick) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_playlist),
-                            contentDescription = stringResource(R.string.now_playing),
-                        )
-                    }
-                }
-                if (inlineActionCount >= 2) {
-                    PlayerButton(onClick = onAudioClick) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_audio_track),
-                            contentDescription = stringResource(R.string.audio_track),
-                        )
-                    }
-                }
-                if (inlineActionCount >= 3) {
-                    PlayerButton(onClick = onSubtitleClick) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_subtitle_track),
-                            contentDescription = stringResource(R.string.subtitle_track),
-                        )
-                    }
-                }
-                PlayerButton(onClick = onMoreClick) {
-                    Icon(
-                        imageVector = NextIcons.MoreVert,
-                        contentDescription = stringResource(R.string.more),
-                    )
-                }
-                // Overtime: stream info (resolution, frame rate, codecs…), as in Overtime for Windows.
-                // It always stays in the bar.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            // Overtime: on live TV the decoder button makes way for the favourite channels.
+            if (isLiveTv) {
                 PlayerButton(
-                    modifier = Modifier.semantics { contentDescription = streamInfoDescription },
-                    onClick = onInfoClick,
+                    modifier = Modifier
+                        .semantics { contentDescription = favouritesDescription }
+                        .focusRequester(focusRequester = firstControlFocusRequester),
+                    onClick = onFavouritesClick,
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Info,
+                        imageVector = Icons.Rounded.Star,
                         contentDescription = null,
                     )
                 }
+            } else {
+                PlayerButton(
+                    modifier = Modifier
+                        .semantics { contentDescription = decoderDescription }
+                        .focusRequester(focusRequester = firstControlFocusRequester),
+                    onClick = onDecoderClick,
+                ) {
+                    Text(
+                        text = stringResource((videoDecoderMode ?: DecoderMode.HARDWARE).labelRes),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                    )
+                }
+            }
+            if (inlineActionCount >= 1) {
+                PlayerButton(onClick = onPlaylistClick) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_playlist),
+                        contentDescription = stringResource(R.string.now_playing),
+                    )
+                }
+            }
+            if (inlineActionCount >= 2) {
+                PlayerButton(onClick = onAudioClick) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_audio_track),
+                        contentDescription = stringResource(R.string.audio_track),
+                    )
+                }
+            }
+            if (inlineActionCount >= 3) {
+                PlayerButton(onClick = onSubtitleClick) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_subtitle_track),
+                        contentDescription = stringResource(R.string.subtitle_track),
+                    )
+                }
+            }
+            // Overtime: stream info (resolution, frame rate, codecs…), as in Overtime for Windows.
+            // It always stays in the bar.
+            PlayerButton(
+                modifier = Modifier.semantics { contentDescription = streamInfoDescription },
+                onClick = onInfoClick,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Info,
+                    contentDescription = null,
+                )
+            }
+            PlayerButton(onClick = onMoreClick) {
+                Icon(
+                    imageVector = NextIcons.MoreVert,
+                    contentDescription = stringResource(R.string.more),
+                )
             }
         }
     }
 }
 
+private val topControlsInsets: WindowInsets
+    @Composable get() = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+
+@Composable
+internal fun inlineTopActionCount(width: Dp): Int {
+    val insets = topControlsInsets.asPaddingValues()
+    val direction = LocalLayoutDirection.current
+    val available = width - insets.calculateLeftPadding(direction) -
+        insets.calculateRightPadding(direction) - TopControlsHorizontalPadding * 2
+    // Reserve one action slot for More after leaving room for the title.
+    val actionSlots = ((available - FixedContentWidth - MinTitleWidth) / ActionSlotWidth).toInt()
+    return (actionSlots - 1).coerceAtLeast(0)
+}
+
+private val TopControlsHorizontalPadding = 16.dp
 private val MinTitleWidth = 160.dp
 
 // 40dp button + 8dp spacing.
 private val ActionSlotWidth = 48.dp
 
-// Back button, its gap, the title-to-actions gap, the decoder (or favourites) button and,
-// in Overtime, the stream info button.
+// Back button, its gap, the title-to-actions gap and the decoder button.
+// Overtime: plus the stream info button.
 private val FixedContentWidth = 40.dp + 16.dp + 16.dp + 48.dp + 48.dp
 
 @Preview
@@ -193,11 +202,13 @@ private val FixedContentWidth = 40.dp + 16.dp + 16.dp + 48.dp + 48.dp
 private fun ControlsTopViewPreview() {
     NextPlayerTheme(darkTheme = true) {
         Surface {
-            ControlsTopView(
-                title = "Title",
-                videoDecoderMode = DecoderMode.HARDWARE,
-                onBackClick = {},
-            )
+            BoxWithConstraints {
+                ControlsTopView(
+                    title = "Title",
+                    videoDecoderMode = DecoderMode.HARDWARE,
+                    inlineActionCount = inlineTopActionCount(maxWidth),
+                )
+            }
         }
     }
 }
