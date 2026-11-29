@@ -24,7 +24,7 @@ Requires Android 7.0 or newer. Updates install over the previous version.
 - Channel search
 - Now and next programme on every channel, with progress
 - TV guide grid with a 12-hour timeline, a now line and programme details
-- Guides read from the playlist or set by hand (several addresses allowed), cached for 12 hours
+- Guides read from the playlist or set by hand (several addresses allowed), downloaded again every start or after 1 to 24 hours (Settings → Live TV)
 - Automatic refresh when the app opens, plus manual refresh
 - Resume button that reopens the last channel watched
 
@@ -63,6 +63,7 @@ Requires Android 7.0 or newer. Updates install over the previous version.
 - Playback speed, picture-in-picture and background playback
 - Material 3 design with dynamic colours
 - Settings export and import, including IPTV sources and options
+- Updates itself: checks GitHub once a day, downloads a new version in the background and offers to install it
 
 ## Supported formats
 

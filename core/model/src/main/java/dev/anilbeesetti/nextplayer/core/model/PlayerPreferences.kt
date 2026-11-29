@@ -30,8 +30,8 @@ data class PlayerPreferences(
     val useZoomControls: Boolean = true,
     val enablePanGesture: Boolean = false,
     val doubleTapGesture: DoubleTapGesture = DoubleTapGesture.BOTH,
-    val useLongPressControls: Boolean = false,
-    val longPressControlsSpeed: Float = 2.0f,
+    val useLongPressControls: Boolean = true,
+    val longPressControlsSpeed: Float = 1.5f,
     val seekIncrement: Int = DEFAULT_SEEK_INCREMENT,
     val seekSensitivity: Float = DEFAULT_SEEK_SENSITIVITY,
     val volumeGestureSensitivity: Float = DEFAULT_VOLUME_GESTURE_SENSITIVITY,
@@ -45,7 +45,7 @@ data class PlayerPreferences(
     val showRemainingTime: Boolean = false,
 
     // Audio Preferences
-    val preferredAudioLanguage: String = "",
+    val preferredAudioLanguage: String = "fin",
     val pauseOnHeadsetDisconnect: Boolean = true,
     val requireAudioFocus: Boolean = true,
     val showSystemVolumePanel: Boolean = true,
@@ -53,7 +53,7 @@ data class PlayerPreferences(
 
     // Subtitle Preferences
     val useSystemCaptionStyle: Boolean = false,
-    val preferredSubtitleLanguage: String = "",
+    val preferredSubtitleLanguage: String = "eng",
     val subtitleTextEncoding: String = "",
     val subtitleTextSize: Int = DEFAULT_SUBTITLE_TEXT_SIZE,
     val subtitleBackground: Boolean = false,

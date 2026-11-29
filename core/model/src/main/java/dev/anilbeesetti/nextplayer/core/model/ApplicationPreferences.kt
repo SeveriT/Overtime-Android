@@ -6,9 +6,9 @@ import kotlinx.serialization.Serializable
 data class ApplicationPreferences(
     val sortBy: Sort.By = Sort.By.TITLE,
     val sortOrder: Sort.Order = Sort.Order.ASCENDING,
-    val themeConfig: ThemeConfig = ThemeConfig.SYSTEM,
+    val themeConfig: ThemeConfig = ThemeConfig.ON,
     val useHighContrastDarkTheme: Boolean = false,
-    val useDynamicColors: Boolean = true,
+    val useDynamicColors: Boolean = false,
     val markLastPlayedMedia: Boolean = true,
     val isHistoryPaused: Boolean = false,
     val includeNetworkWatchHistory: Boolean = true,

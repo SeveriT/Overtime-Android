@@ -3,6 +3,7 @@ package dev.anilbeesetti.nextplayer.feature.iptv.screens.hidden
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,8 +44,9 @@ import dev.anilbeesetti.nextplayer.feature.iptv.screens.screenSheet
 import org.koin.compose.koinInject
 
 /**
- * Settings > Hidden channels: every channel hidden from Live TV (long-press > Hide channel), with
- * Show to bring it back at once.
+ * Settings > Live TV: Guide refresh (how old a saved guide may be before the launch refresh downloads
+ * it again), then every channel hidden from Live TV (long-press > Hide channel), with Show to bring it
+ * back at once.
  */
 @Composable
 fun HiddenChannelsScreen(onNavigateUp: () -> Unit) {
@@ -51,6 +54,7 @@ fun HiddenChannelsScreen(onNavigateUp: () -> Unit) {
     val known by repository.channels.collectAsState()
     val hidden by repository.hidden.collectAsState()
     val sources by repository.sources.collectAsState()
+    val guideRefreshHours by repository.guideRefreshHours.collectAsState()
     val channels = remember(
         known,
         hidden,
@@ -61,7 +65,7 @@ fun HiddenChannelsScreen(onNavigateUp: () -> Unit) {
     Scaffold(
         topBar = {
             NextTopAppBar(
-                title = stringResource(R.string.hidden_channels),
+                title = stringResource(R.string.live_tv),
                 navigationIcon = {
                     IconButton(onClick = onNavigateUp) {
                         Icon(
@@ -84,6 +88,42 @@ fun HiddenChannelsScreen(onNavigateUp: () -> Unit) {
             ),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            item {
+                SectionTitle(stringResource(R.string.guide_refresh))
+            }
+            item {
+                FlowRow(
+                    Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    IptvRepository.GUIDE_REFRESH_CHOICES.forEach { hours ->
+                        FilterChip(
+                            selected = hours == guideRefreshHours,
+                            onClick = { repository.setGuideRefreshHours(hours) },
+                            label = {
+                                Text(
+                                    if (hours == 0) {
+                                        stringResource(R.string.guide_refresh_every_start)
+                                    } else {
+                                        stringResource(R.string.guide_refresh_hours, hours)
+                                    },
+                                )
+                            },
+                        )
+                    }
+                }
+            }
+            item {
+                Text(
+                    stringResource(R.string.guide_refresh_info),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                )
+            }
+            item {
+                SectionTitle(stringResource(R.string.hidden_channels), Modifier.padding(top = 16.dp))
+            }
             item {
                 Text(
                     stringResource(
@@ -167,4 +207,14 @@ fun HiddenChannelsScreen(onNavigateUp: () -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+    )
 }

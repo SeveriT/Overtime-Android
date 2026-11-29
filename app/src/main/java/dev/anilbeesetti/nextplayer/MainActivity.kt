@@ -6,6 +6,9 @@ import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import dev.anilbeesetti.nextplayer.feature.iptv.update.AppUpdateHost
+import dev.anilbeesetti.nextplayer.feature.iptv.update.AppUpdater
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
@@ -161,6 +164,14 @@ class MainActivity : FragmentActivity() {
                     color = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
                     val navState = rememberTopLevelNavState()
+
+                    // In-app updater: checks GitHub each time the app comes on screen (at most once a
+                    // day), downloads a newer release in the background and offers to install it.
+                    LifecycleResumeEffect(Unit) {
+                        AppUpdater.autoCheck(this@MainActivity)
+                        onPauseOrDispose {}
+                    }
+                    AppUpdateHost()
 
                     LaunchedEffect(key1 = pendingPlaylistId) {
                         pendingPlaylistId?.let { playlistId ->

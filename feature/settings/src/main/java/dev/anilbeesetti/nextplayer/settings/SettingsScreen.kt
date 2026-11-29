@@ -164,10 +164,11 @@ private enum class SettingRow(
         icon = NextIcons.ExtraSettings,
         setting = Setting.GENERAL,
     ),
+    // Overtime's Live TV settings: Guide refresh + Hidden channels (one screen)
     HIDDEN_CHANNELS(
-        titleResId = R.string.hidden_channels,
-        descriptionResId = R.string.hidden_channels_description,
-        icon = NextIcons.HiddenChannels,
+        titleResId = R.string.live_tv,
+        descriptionResId = R.string.live_tv_settings_description,
+        icon = NextIcons.LiveTv,
         setting = Setting.HIDDEN_CHANNELS,
     ),
     ABOUT(

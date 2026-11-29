@@ -267,9 +267,9 @@ class LiveTvViewModel(private val repository: IptvRepository) : ViewModel() {
                     quiet = quiet,
                 )
                 val maxAge = if (quiet) {
-                    IptvRepository.GUIDE_MAX_AGE_MS
+                    repository.launchGuideMaxAgeMs()
                 } else {
-                    IptvRepository.GUIDE_MANUAL_MAX_AGE_MS
+                    repository.manualGuideMaxAgeMs()
                 }
                 repository.refreshGuide(
                     source,

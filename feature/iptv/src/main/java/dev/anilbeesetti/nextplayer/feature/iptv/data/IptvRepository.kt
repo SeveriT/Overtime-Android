@@ -111,6 +111,27 @@ class IptvRepository(context: Context) {
         )
     }
 
+    /**
+     * Settings > Live TV > Guide refresh, in hours: the launch refresh downloads a guide again only once
+     * the saved copy is this old (0 = every start). Same choices as Overtime for Windows.
+     */
+    private val _guideRefreshHours = MutableStateFlow(
+        runCatching { File(dir, GUIDE_REFRESH).readText().trim().toInt() }
+            .getOrNull()?.takeIf { it in GUIDE_REFRESH_CHOICES } ?: GUIDE_REFRESH_DEFAULT_HOURS,
+    )
+    val guideRefreshHours: StateFlow<Int> = _guideRefreshHours.asStateFlow()
+
+    fun setGuideRefreshHours(hours: Int) {
+        _guideRefreshHours.value = hours
+        File(dir, GUIDE_REFRESH).writeText(hours.toString())
+    }
+
+    /** Max guide age for the quiet refresh at launch. */
+    fun launchGuideMaxAgeMs(): Long = _guideRefreshHours.value * 60 * 60_000L
+
+    /** Refresh by hand: guides older than 1 hour, or the Guide refresh setting if that's shorter. */
+    fun manualGuideMaxAgeMs(): Long = minOf(GUIDE_MANUAL_MAX_AGE_MS, launchGuideMaxAgeMs())
+
     /** Starred channel groups as "<source id>|<group>": listed first, as on Windows. */
     private val _favoriteGroups = MutableStateFlow(readSet(FAVORITE_GROUPS))
     val favoriteGroups: StateFlow<Set<String>> = _favoriteGroups.asStateFlow()
@@ -773,6 +794,11 @@ class IptvRepository(context: Context) {
 
         /** How long a downloaded guide is used before the automatic refresh fetches it again. */
         const val GUIDE_MAX_AGE_MS = 12 * 60 * 60_000L
+
+        /** Guide refresh choices in hours (0 = every start) and the default. */
+        val GUIDE_REFRESH_CHOICES = listOf(0, 1, 3, 6, 12, 24)
+        const val GUIDE_REFRESH_DEFAULT_HOURS = 12
+        private const val GUIDE_REFRESH = "guide_refresh.txt"
 
         /** A manual refresh re-downloads guides older than this. */
         const val GUIDE_MANUAL_MAX_AGE_MS = 60 * 60_000L

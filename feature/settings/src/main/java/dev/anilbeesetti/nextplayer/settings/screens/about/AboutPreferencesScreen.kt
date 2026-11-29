@@ -60,7 +60,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.anilbeesetti.nextplayer.core.common.extensions.appIcon
 import dev.anilbeesetti.nextplayer.core.ui.R
+import androidx.compose.runtime.collectAsState
 import dev.anilbeesetti.nextplayer.core.ui.components.ClickablePreferenceItem
+import dev.anilbeesetti.nextplayer.feature.iptv.update.AppUpdater
+import dev.anilbeesetti.nextplayer.feature.iptv.update.UpdateState
 import dev.anilbeesetti.nextplayer.core.ui.components.ListSectionTitle
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
 import dev.anilbeesetti.nextplayer.core.ui.components.rememberTvListFocusRequester
@@ -139,6 +142,22 @@ private fun AboutPreferencesScreenContent(
                     )
                 },
                 onLibrariesClick = { onAction(AboutPreferencesAction.OpenLibraries) },
+            )
+            // In-app updater (GitHub releases of Overtime); the result shows as a dialog (AppUpdateHost)
+            val updateState by AppUpdater.state.collectAsState()
+            ClickablePreferenceItem(
+                title = stringResource(R.string.update_check),
+                description = if (updateState is UpdateState.Checking) {
+                    stringResource(R.string.update_checking)
+                } else {
+                    stringResource(R.string.update_version, AppUpdater.installedVersion(context))
+                },
+                icon = NextIcons.Update,
+                enabled = updateState is UpdateState.Idle,
+                onClick = { AppUpdater.checkNow(context) },
+                isFirstItem = true,
+                isLastItem = true,
+                modifier = Modifier.padding(top = 16.dp),
             )
             ListSectionTitle(text = stringResource(id = R.string.about_support_next_player))
             Column(
