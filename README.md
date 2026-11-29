@@ -61,6 +61,8 @@ Requires Android 7.0 or newer. Updates install over the previous version.
 - Hardware and software decoders (FFmpeg audio extension)
 - Swipe for brightness, volume and seeking; zoom gesture
 - Playback speed, picture-in-picture and background playback
+- Stream info: resolution, frame rate, codecs, bitrate, dropped frames and audio, with the stream address to copy
+- Optional playback time, battery and clock on the video while the controls are hidden
 - Material 3 design with dynamic colours
 - Settings export and import, including IPTV sources and options
 - Updates itself: checks GitHub once a day, downloads a new version in the background and offers to install it

@@ -1,5 +1,7 @@
 package dev.anilbeesetti.nextplayer.feature.player
 
+import dev.anilbeesetti.nextplayer.feature.player.ui.PlayerStatusOverlay
+
 import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
@@ -214,6 +216,16 @@ internal fun MediaPlayerContent(
                 )
             }
         }
+        // Overtime: playback time, battery and clock while the controls are hidden (Settings > Player)
+        PlayerStatusOverlay(
+            player = player,
+            visible = !controlsVisibilityState.controlsVisible &&
+                pictureInPictureState?.isInPictureInPictureMode != true,
+            isLive = rememberIsLiveTv(player),
+            showPlaybackTime = playerPreferences.showOsdPlaybackTime,
+            showBattery = playerPreferences.showOsdBattery,
+            showClock = playerPreferences.showOsdClock,
+        )
         MediaPlayerControls(
             player = player,
             state = state,

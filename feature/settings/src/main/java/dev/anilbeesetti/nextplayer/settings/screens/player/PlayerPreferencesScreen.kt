@@ -148,6 +148,36 @@ private fun PlayerPreferencesScreenContent(
                 )
             }
 
+            // Overtime: playback time, battery and clock on the video while the controls are hidden
+            ListSectionTitle(text = stringResource(id = R.string.osd_info))
+            Column(
+                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+            ) {
+                PreferenceSwitch(
+                    title = stringResource(id = R.string.osd_playback_time),
+                    description = stringResource(id = R.string.osd_playback_time_description),
+                    icon = NextIcons.PlaybackTime,
+                    isChecked = state.preferences.showOsdPlaybackTime,
+                    onClick = { onAction(PlayerPreferencesUiEvent.ToggleOsdPlaybackTime) },
+                    isFirstItem = true,
+                )
+                PreferenceSwitch(
+                    title = stringResource(id = R.string.osd_battery),
+                    description = stringResource(id = R.string.osd_battery_description),
+                    icon = NextIcons.Battery,
+                    isChecked = state.preferences.showOsdBattery,
+                    onClick = { onAction(PlayerPreferencesUiEvent.ToggleOsdBattery) },
+                )
+                PreferenceSwitch(
+                    title = stringResource(id = R.string.osd_clock),
+                    description = stringResource(id = R.string.osd_clock_description),
+                    icon = NextIcons.Clock,
+                    isChecked = state.preferences.showOsdClock,
+                    onClick = { onAction(PlayerPreferencesUiEvent.ToggleOsdClock) },
+                    isLastItem = true,
+                )
+            }
+
             ListSectionTitle(text = stringResource(id = R.string.playback))
             Column(
                 verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),

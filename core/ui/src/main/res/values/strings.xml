@@ -65,6 +65,30 @@
     <string name="live_tv_show_channel">Show</string>
     <string name="hidden_channels">Hidden channels</string>
     <string name="hidden_channels_description">Channels you hid from Live TV</string>
+    <!-- Player: on-screen info while the controls are hidden -->
+    <string name="osd_info">On-screen info</string>
+    <string name="osd_playback_time">Playback time</string>
+    <string name="osd_playback_time_description">Position and length in the top-left corner (not on live TV)</string>
+    <string name="osd_battery">Battery</string>
+    <string name="osd_battery_description">Charge level in the top-right corner, with a bolt while charging</string>
+    <string name="osd_clock">Clock</string>
+    <string name="osd_clock_description">Current time in the top-right corner</string>
+    <!-- Player: stream info panel (as in Overtime for Windows) -->
+    <string name="stream_info">Stream info</string>
+    <string name="stream_info_close">Close stream info</string>
+    <string name="stream_info_resolution">Resolution</string>
+    <string name="stream_info_frame_rate">Frame rate</string>
+    <string name="stream_info_video">Video</string>
+    <string name="stream_info_declared_fps">Declared fps</string>
+    <string name="stream_info_bitrate">Bitrate</string>
+    <string name="stream_info_dropped">Dropped frames</string>
+    <string name="stream_info_dropped_of">%1$d of %2$d</string>
+    <string name="stream_info_audio">Audio</string>
+    <string name="stream_info_source">Source</string>
+    <string name="stream_info_rewind_buffer">Rewind buffer</string>
+    <string name="stream_info_recorded">recorded for rewind</string>
+    <string name="stream_info_copy_url">Copy stream URL</string>
+    <string name="stream_info_copied">Copied</string>
     <!-- In-app updater (GitHub releases of Overtime) -->
     <string name="update_check">Check for updates</string>
     <string name="update_checking">Checking GitHub…</string>

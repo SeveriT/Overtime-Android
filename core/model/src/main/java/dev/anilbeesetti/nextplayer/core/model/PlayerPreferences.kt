@@ -43,6 +43,10 @@ data class PlayerPreferences(
     val hidePlayerButtonsBackground: Boolean = false,
     val useMaterialYouControls: Boolean = false,
     val showRemainingTime: Boolean = false,
+    // Overtime: small on-screen info while the controls are hidden
+    val showOsdPlaybackTime: Boolean = false,
+    val showOsdBattery: Boolean = false,
+    val showOsdClock: Boolean = false,
 
     // Audio Preferences
     val preferredAudioLanguage: String = "fin",

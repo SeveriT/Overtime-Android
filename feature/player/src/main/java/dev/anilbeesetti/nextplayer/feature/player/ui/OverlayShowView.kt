@@ -1,5 +1,7 @@
 package dev.anilbeesetti.nextplayer.feature.player.ui
 
+import dev.anilbeesetti.nextplayer.feature.player.streaminfo.StreamInfoView
+
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -87,6 +89,8 @@ fun BoxScope.OverlayShowView(
         player = player,
     )
 
+    StreamInfoView(show = overlayView == OverlayView.STREAM_INFO)
+
     ChaptersView(
         show = overlayView == OverlayView.CHAPTERS,
         chapters = chapters,
@@ -107,4 +111,5 @@ enum class OverlayView {
     PLAYLIST,
     CHAPTERS,
     FAVOURITES,
+    STREAM_INFO,
 }

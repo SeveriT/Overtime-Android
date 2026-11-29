@@ -79,6 +79,7 @@ fun PlayerControls(
                     onAudioClick = { onShowOverlay(OverlayView.AUDIO_SELECTOR) },
                     onSubtitleClick = { onShowOverlay(OverlayView.SUBTITLE_SELECTOR) },
                     onPlaylistClick = { onShowOverlay(OverlayView.PLAYLIST) },
+                    onInfoClick = { onShowOverlay(OverlayView.STREAM_INFO) },
                     onBackClick = onBackClick,
                 )
             }
@@ -147,7 +148,7 @@ fun PlayerControls(
 
 /** Overtime: whether [player] is on a live TV channel, kept up to date as the channel changes. */
 @Composable
-private fun rememberIsLiveTv(player: Player?): Boolean {
+internal fun rememberIsLiveTv(player: Player?): Boolean {
     var isLiveTv by remember(player) { mutableStateOf(player?.currentMediaItem?.isApiLive == true) }
     DisposableEffect(player) {
         val listener = object : Player.Listener {

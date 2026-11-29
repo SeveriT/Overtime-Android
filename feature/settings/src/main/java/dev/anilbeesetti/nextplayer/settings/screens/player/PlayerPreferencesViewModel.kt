@@ -82,6 +82,18 @@ class PlayerPreferencesViewModel(
 
             is PlayerPreferencesUiEvent.ToggleUseMaterialYouControls ->
                 toggleUseMaterialYouControls()
+
+            PlayerPreferencesUiEvent.ToggleOsdPlaybackTime -> viewModelScope.launch {
+                preferencesRepository.updatePlayerPreferences { it.copy(showOsdPlaybackTime = !it.showOsdPlaybackTime) }
+            }
+
+            PlayerPreferencesUiEvent.ToggleOsdBattery -> viewModelScope.launch {
+                preferencesRepository.updatePlayerPreferences { it.copy(showOsdBattery = !it.showOsdBattery) }
+            }
+
+            PlayerPreferencesUiEvent.ToggleOsdClock -> viewModelScope.launch {
+                preferencesRepository.updatePlayerPreferences { it.copy(showOsdClock = !it.showOsdClock) }
+            }
         }
     }
 
@@ -214,4 +226,7 @@ sealed interface PlayerPreferencesUiEvent {
     data class UpdateDefaultPlaybackSpeed(val value: Float) : PlayerPreferencesUiEvent
     data class UpdateControlAutoHideTimeout(val value: Int) : PlayerPreferencesUiEvent
     data object ToggleUseMaterialYouControls : PlayerPreferencesUiEvent
+    data object ToggleOsdPlaybackTime : PlayerPreferencesUiEvent
+    data object ToggleOsdBattery : PlayerPreferencesUiEvent
+    data object ToggleOsdClock : PlayerPreferencesUiEvent
 }

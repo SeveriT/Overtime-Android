@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +54,7 @@ fun ControlsTopView(
     onAudioClick: () -> Unit = {},
     onSubtitleClick: () -> Unit = {},
     onPlaylistClick: () -> Unit = {},
+    onInfoClick: () -> Unit = {},
 ) {
     val firstControlFocusRequester = remember { FocusRequester() }
     val systemBarsPadding = WindowInsets.systemBars.union(
@@ -134,6 +136,17 @@ fun ControlsTopView(
             PlayerButton(onClick = onSubtitleClick) {
                 Icon(
                     painter = painterResource(R.drawable.ic_subtitle_track),
+                    contentDescription = null,
+                )
+            }
+            // Overtime: stream info (resolution, frame rate, codecs…), as in Overtime for Windows
+            val streamInfoDescription = stringResource(R.string.stream_info)
+            PlayerButton(
+                modifier = Modifier.semantics { contentDescription = streamInfoDescription },
+                onClick = onInfoClick,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Info,
                     contentDescription = null,
                 )
             }

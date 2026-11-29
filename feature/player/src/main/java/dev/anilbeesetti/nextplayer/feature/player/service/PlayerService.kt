@@ -77,6 +77,7 @@ import dev.anilbeesetti.nextplayer.feature.player.extensions.videoDecoderMode
 import dev.anilbeesetti.nextplayer.feature.player.extensions.videoZoom
 import dev.anilbeesetti.nextplayer.feature.player.extensions.withExternalAudio
 import dev.anilbeesetti.nextplayer.feature.player.model.DecoderTrackType
+import dev.anilbeesetti.nextplayer.feature.player.streaminfo.StreamInfo
 import dev.anilbeesetti.nextplayer.feature.player.timeshift.Timeshift
 import dev.anilbeesetti.nextplayer.feature.player.timeshift.TimeshiftPlayer
 import dev.anilbeesetti.nextplayer.feature.player.utils.hasApiPosition
@@ -987,6 +988,8 @@ class PlayerService : MediaSessionService() {
 
         decoderManager.attach(player = player)
         player.addAnalyticsListener(decoderAnalyticsListener)
+        // Overtime: the player screen's stream info panel reads decoder counters from this player
+        StreamInfo.attach(player, timeshift)
 
         try {
             mediaSession = MediaSession.Builder(
@@ -1077,6 +1080,7 @@ class PlayerService : MediaSessionService() {
 
     override fun onDestroy() {
         cancelPendingMediaItems()
+        StreamInfo.detach()
         super.onDestroy()
         artworkLoadJob?.cancel()
         loudnessEnhancer?.release()
