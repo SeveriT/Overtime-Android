@@ -154,6 +154,9 @@
     <string name="appearance_name">Appearance</string>
     <string name="ascending">Ascending</string>
     <string name="cancel">Cancel</string>
+    <string name="up_next">Up next</string>
+    <string name="up_next_in">Up next in %1$d s</string>
+    <string name="play_now">Play now</string>
     <string name="descending">Descending</string>
     <string name="disable">Disable</string>
     <string name="done">Done</string>

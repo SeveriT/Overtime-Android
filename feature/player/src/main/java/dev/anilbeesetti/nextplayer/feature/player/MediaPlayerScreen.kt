@@ -1,6 +1,7 @@
 package dev.anilbeesetti.nextplayer.feature.player
 
 import dev.anilbeesetti.nextplayer.feature.player.ui.PlayerStatusOverlay
+import dev.anilbeesetti.nextplayer.feature.player.ui.UpNextOverlay
 
 import android.widget.Toast
 import androidx.annotation.OptIn
@@ -250,6 +251,13 @@ internal fun MediaPlayerContent(
                     }
                 }
             },
+        )
+        // Overtime: Up next card in an episode's last 45 seconds (Movies & series)
+        UpNextOverlay(
+            player = player,
+            autoplay = playerPreferences.autoplay,
+            controlsVisible = controlsVisibilityState.controlsVisible,
+            enabled = pictureInPictureState?.isInPictureInPictureMode != true,
         )
         if (volumeAndBrightnessGestureState != null && volumeState != null &&
             brightnessState != null

@@ -84,7 +84,7 @@ class ChaptersState(
 }
 
 @OptIn(UnstableApi::class)
-private fun Tracks.chapters(durationMs: Long, periodOffsetMs: Long = 0): List<Chapter> {
+internal fun Tracks.chapters(durationMs: Long, periodOffsetMs: Long = 0): List<Chapter> {
     if (durationMs <= 0) return emptyList()
     return groups.flatMap { group ->
         (0 until group.length).flatMap { trackIndex ->
