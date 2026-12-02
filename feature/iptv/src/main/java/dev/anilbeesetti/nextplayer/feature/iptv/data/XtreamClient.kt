@@ -9,13 +9,18 @@ import dev.anilbeesetti.nextplayer.feature.iptv.model.LibraryKind
 import dev.anilbeesetti.nextplayer.feature.iptv.model.MovieDetails
 import dev.anilbeesetti.nextplayer.feature.iptv.model.Season
 import dev.anilbeesetti.nextplayer.feature.iptv.model.SeriesDetails
+import java.io.InputStream
+import java.io.PushbackInputStream
 import java.net.URLEncoder
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.DecodeSequenceMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.decodeToSequence
 
 /**
  * Xtream Codes "player_api" client for live channels. Panels differ a lot (numbers as strings, nulls,
@@ -84,7 +89,8 @@ class XtreamClient(private val http: HttpText, private val json: Json) {
             source,
             action,
         ) + (categoryId?.let { "&category_id=${encode(it)}" } ?: "")
-        return fetchArray(url).mapNotNull {
+        // Each title is turned into a small LibraryItem as it is read (the whole library is large).
+        return fetchArray(url) {
             parseItem(
                 it,
                 kind,
@@ -281,22 +287,41 @@ class XtreamClient(private val http: HttpText, private val json: Json) {
         source.username,
     )}&password=${encode(source.password)}&action=$action"
 
-    private fun fetchArray(url: String): List<JsonObject> {
-        val element = json.parseToJsonElement(http.get(url))
-        if (element !is JsonArray) {
-            val auth = ((element as? JsonObject)?.get("user_info") as? JsonObject)?.str("auth")
-            throw IllegalStateException(
-                if (auth ==
-                    "0"
-                ) {
-                    "Xtream login rejected"
-                } else {
-                    "Unexpected Xtream response"
-                },
+    private fun fetchArray(url: String): List<JsonObject> = fetchArray(url) { it }
+
+    /**
+     * Reads a JSON array response one element at a time and keeps only what [transform] returns.
+     * Whole libraries can be tens of megabytes; holding that text and its full JSON tree at once ran
+     * the app out of memory.
+     */
+    @OptIn(ExperimentalSerializationApi::class)
+    private fun <T : Any> fetchArray(url: String, transform: (JsonObject) -> T?): List<T> =
+        http.stream(url) { body ->
+            val input = PushbackInputStream(
+                body.buffered(),
+                1,
             )
+            var first = input.read()
+            while (first != -1 && Char(first).isWhitespace()) first = input.read()
+            if (first != -1) input.unread(first)
+            if (first != '['.code) {
+                // Not a list: usually {"user_info": {"auth": 0}} for a rejected login.
+                val element = runCatching {
+                    json.parseToJsonElement(input.readBytes().decodeToString())
+                }.getOrNull()
+                val auth = ((element as? JsonObject)?.get("user_info") as? JsonObject)?.str("auth")
+                throw IllegalStateException(
+                    if (auth == "0") "Xtream login rejected" else "Unexpected Xtream response",
+                )
+            }
+            json.decodeToSequence(
+                input,
+                JsonElement.serializer(),
+                DecodeSequenceMode.ARRAY_WRAPPED,
+            )
+                .mapNotNull { (it as? JsonObject)?.let(transform) }
+                .toList()
         }
-        return element.mapNotNull { it as? JsonObject }
-    }
 
     private fun encode(value: String) = URLEncoder.encode(
         value,
@@ -318,4 +343,7 @@ class XtreamClient(private val http: HttpText, private val json: Json) {
 /** Fetches text over HTTP; an interface so parsing can be tested without a network. */
 fun interface HttpText {
     fun get(url: String): String
+
+    /** Hands the response body to [read] as a stream, so large responses need not fit in memory as text. */
+    fun <T> stream(url: String, read: (InputStream) -> T): T = get(url).byteInputStream().use(read)
 }

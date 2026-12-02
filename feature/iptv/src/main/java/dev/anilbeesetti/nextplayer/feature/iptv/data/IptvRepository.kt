@@ -14,6 +14,7 @@ import dev.anilbeesetti.nextplayer.feature.iptv.model.SourceType
 import dev.anilbeesetti.nextplayer.feature.iptv.model.WatchEntry
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
@@ -63,7 +64,22 @@ class IptvRepository(context: Context) {
             TimeUnit.SECONDS,
         )
         .build()
-    private val http = HttpText { url -> fetchText(url) }
+    private val http = object : HttpText {
+        override fun get(url: String): String = fetchText(url)
+
+        // Reads straight from the response, so large lists (whole movie libraries) never exist as one string.
+        override fun <T> stream(url: String, read: (InputStream) -> T): T {
+            val request = Request.Builder().url(url).header(
+                "User-Agent",
+                USER_AGENT,
+            ).build()
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
+                val body = response.body ?: throw IOException("Empty response")
+                return body.byteStream().use(read)
+            }
+        }
+    }
     private val xtream = XtreamClient(
         http,
         json,
