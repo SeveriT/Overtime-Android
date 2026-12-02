@@ -90,7 +90,8 @@ class ControlsTopViewTest {
 
     @Test
     fun mediumWidthReservesSpaceForMoreMenu() {
-        setTopView(width = 480.dp)
+        // Overtime: 48 dp wider than upstream's 480 dp, for the stream info button that always stays.
+        setTopView(width = 528.dp)
 
         node(R.string.now_playing).assertExists()
         node(R.string.audio_track).assertExists()
@@ -144,21 +145,24 @@ class ControlsTopViewTest {
             }
         }
 
-        node(R.string.now_playing).assertExists()
-        node(R.string.more).performClick()
+        // Overtime: the stream info button always stays in the bar, so at 411 dp every track action
+        // (playlist too) moves into More: playlist, audio, subtitles, share | rename, info.
         node(R.string.now_playing).assertDoesNotExist()
+        node(R.string.more).performClick()
+        val playlist = node(R.string.now_playing).getUnclippedBoundsInRoot()
         val audio = node(R.string.audio_track).getUnclippedBoundsInRoot()
         val subtitles = node(R.string.subtitle_track).getUnclippedBoundsInRoot()
         val share = node(R.string.share).getUnclippedBoundsInRoot()
         val rename = node(R.string.rename).getUnclippedBoundsInRoot()
         val info = node(R.string.info).getUnclippedBoundsInRoot()
-        val firstGap = subtitles.left - audio.left
-        val secondGap = share.left - subtitles.left
+        val firstGap = audio.left - playlist.left
+        val secondGap = subtitles.left - audio.left
         assertTrue(firstGap - secondGap in (-1).dp..1.dp)
-        assertTrue(audio.left - (width - rename.right) in (-1).dp..1.dp)
-        assertTrue(rename.top == audio.top)
-        assertTrue(info.top - audio.bottom >= 12.dp)
-        assertTrue(info.left == audio.left)
+        assertTrue(playlist.left - (width - share.right) in (-1).dp..1.dp)
+        assertTrue(share.top == playlist.top)
+        assertTrue(rename.top - playlist.bottom >= 12.dp)
+        assertTrue(rename.left == playlist.left)
+        assertTrue(info.top == rename.top)
 
         composeRule.runOnIdle { width = 320.dp }
         val narrowAudio = node(R.string.audio_track).getUnclippedBoundsInRoot()
