@@ -21,8 +21,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -237,6 +240,30 @@ class IptvRepository(context: Context) {
 
     /** Downloads channels and guides for sources restored from a backup. */
     private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /**
+     * The sources that are switched on. Live TV, the guide, Movies & series and the refreshes use only
+     * these; [sources] (every source) is for the Sources screen and editing.
+     */
+    val activeSources: StateFlow<List<IptvSource>> = _sources
+        .map { list -> list.filter { it.enabled } }
+        .stateIn(
+            backgroundScope,
+            SharingStarted.Eagerly,
+            _sources.value.filter { it.enabled },
+        )
+
+    /** Switches a source on or off without removing it; its saved channels and guide stay. */
+    fun setSourceEnabled(id: String, enabled: Boolean) {
+        val source = _sources.value.firstOrNull { it.id == id } ?: return
+        if (source.enabled == enabled) return
+        saveSource(source.copy(enabled = enabled))
+        if (enabled) {
+            backgroundScope.launch { loadCachedGuide(source) }
+        } else {
+            _epg.update { it - id }
+        }
+    }
 
     /**
      * Overtime's part of the settings backup: favourite channels and groups, and Continue watching.
@@ -478,7 +505,7 @@ class IptvRepository(context: Context) {
     /** True the first time it's asked in this app process: the moment to refresh everything once. */
     @Synchronized
     fun claimLaunchRefresh(): Boolean {
-        if (launchRefreshDone || _sources.value.isEmpty()) return false
+        if (launchRefreshDone || activeSources.value.isEmpty()) return false
         launchRefreshDone = true
         return true
     }
@@ -554,7 +581,7 @@ class IptvRepository(context: Context) {
     private val itemCache = HashMap<Triple<String, LibraryKind, String?>, List<LibraryItem>>()
 
     /** Sources that have a movie & series library. */
-    val librarySources: List<IptvSource> get() = _sources.value.filter {
+    val librarySources: List<IptvSource> get() = activeSources.value.filter {
         it.type ==
             SourceType.XTREAM
     }
@@ -722,16 +749,18 @@ class IptvRepository(context: Context) {
 
     /** Loads the cached guides into memory (at start, so now/next shows before any download). */
     suspend fun loadCachedGuides(): Unit = withContext(Dispatchers.IO) {
-        _sources.value.forEach { source ->
-            val files = dir.listFiles { file ->
-                file.name.startsWith("epg_${source.id}_")
-            }.orEmpty()
-            val merged = files.mapNotNull { file ->
-                runCatching { file.inputStream().use(XmltvParser::parse) }.getOrNull()
-            }
-                .fold(EpgData()) { all, next -> all + next }
-            if (!merged.isEmpty) _epg.update { it + (source.id to merged) }
+        activeSources.value.forEach { source -> loadCachedGuide(source) }
+    }
+
+    private fun loadCachedGuide(source: IptvSource) {
+        val files = dir.listFiles { file ->
+            file.name.startsWith("epg_${source.id}_")
+        }.orEmpty()
+        val merged = files.mapNotNull { file ->
+            runCatching { file.inputStream().use(XmltvParser::parse) }.getOrNull()
         }
+            .fold(EpgData()) { all, next -> all + next }
+        if (!merged.isEmpty) _epg.update { it + (source.id to merged) }
     }
 
     private fun guideUrls(source: IptvSource): List<String> {

@@ -57,6 +57,7 @@
     <string name="live_tv_updating">Updating %1$s…</string>
     <string name="live_tv_source_error">%1$s: %2$s</string>
     <string name="iptv_edit_source">Edit source</string>
+    <string name="iptv_source_enabled">Use this source</string>
     <string name="iptv_sources">Sources</string>
     <string name="iptv_reorder">Drag to reorder</string>
     <string name="player_live">LIVE</string>

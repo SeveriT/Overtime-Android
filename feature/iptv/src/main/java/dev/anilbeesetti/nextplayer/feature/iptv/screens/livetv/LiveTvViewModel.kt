@@ -55,10 +55,12 @@ class LiveTvViewModel(private val repository: IptvRepository) : ViewModel() {
     /** The channel watched last and its group, for the resume button; null until one was watched. */
     val lastChannel: StateFlow<Pair<Channel, List<Channel>>?> = combine(
         repository.channels,
+        repository.activeSources,
         repository.lastChannelUrl,
-    ) { channels, url ->
+    ) { channels, active, url ->
+        // A channel from a switched-off source isn't offered for resuming.
         repository.lastChannel(
-            channels,
+            channels.filterKeys { id -> active.any { it.id == id } },
             url,
         )
     }
@@ -83,7 +85,7 @@ class LiveTvViewModel(private val repository: IptvRepository) : ViewModel() {
     )
 
     val state: StateFlow<LiveTvUiState> = combine(
-        repository.sources,
+        repository.activeSources,
         repository.channels,
         combine(
             repository.favorites,
@@ -239,7 +241,7 @@ class LiveTvViewModel(private val repository: IptvRepository) : ViewModel() {
     fun refreshAll(quiet: Boolean = false) {
         viewModelScope.launch {
             var failure: LiveTvStatus.Failed? = null
-            for (source in repository.sources.value) {
+            for (source in repository.activeSources.value) {
                 try {
                     status.value = LiveTvStatus.Loading(
                         source.name,

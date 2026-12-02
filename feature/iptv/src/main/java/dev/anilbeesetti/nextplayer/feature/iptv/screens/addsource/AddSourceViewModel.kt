@@ -66,6 +66,7 @@ class AddSourceViewModel(
             username = s.username.trim(),
             password = s.password,
             epgUrl = s.epgUrl.trim(),
+            enabled = repository.sources.value.firstOrNull { it.id == sourceId }?.enabled ?: true,
         )
         _state.update {
             it.copy(

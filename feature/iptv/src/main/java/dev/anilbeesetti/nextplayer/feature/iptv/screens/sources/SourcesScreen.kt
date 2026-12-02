@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.PlaylistPlay
@@ -27,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,11 +36,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -86,6 +89,11 @@ class SourcesViewModel(private val repository: IptvRepository) : ViewModel() {
     )
 
     fun saveOrder(ids: List<String>) = repository.reorderSources(ids)
+
+    fun setEnabled(id: String, enabled: Boolean) = repository.setSourceEnabled(
+        id,
+        enabled,
+    )
 }
 
 /** Every playlist and login, like the Sources dialog on Windows: tap one to edit or delete it, or add another. */
@@ -212,10 +220,12 @@ fun SourcesScreen(
                                 },
                             ),
                         )
+                        // A switched-off source is dimmed.
+                        val contentAlpha = if (row.source.enabled) 1f else 0.5f
                         Box(
                             Modifier.size(
                                 40.dp,
-                            ).clip(
+                            ).alpha(contentAlpha).clip(
                                 RoundedCornerShape(12.dp),
                             ).background(MaterialTheme.colorScheme.secondaryContainer),
                             contentAlignment = Alignment.Center,
@@ -232,7 +242,7 @@ fun SourcesScreen(
                                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             )
                         }
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).alpha(contentAlpha)) {
                             Text(
                                 row.source.name,
                                 style = MaterialTheme.typography.titleMedium,
@@ -259,9 +269,25 @@ fun SourcesScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Icon(
-                            Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                            contentDescription = stringResource(R.string.iptv_edit_source),
+                        // Tapping the row edits the source; the switch turns it on or off.
+                        val switchDescription = stringResource(R.string.iptv_source_enabled)
+                        Switch(
+                            checked = row.source.enabled,
+                            onCheckedChange = {
+                                val feedback = if (it) {
+                                    HapticFeedbackType.ToggleOn
+                                } else {
+                                    HapticFeedbackType.ToggleOff
+                                }
+                                haptics.performHapticFeedback(feedback)
+                                viewModel.setEnabled(
+                                    row.source.id,
+                                    it,
+                                )
+                            },
+                            modifier = Modifier.semantics {
+                                contentDescription = switchDescription
+                            },
                         )
                     }
                 }

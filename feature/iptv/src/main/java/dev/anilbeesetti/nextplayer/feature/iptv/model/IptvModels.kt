@@ -17,6 +17,8 @@ data class IptvSource(
     val password: String = "",
     /** XMLTV guide URL(s), comma separated. Optional: Xtream and many playlists name their own. */
     val epgUrl: String = "",
+    /** Switched off on the Sources screen: kept with its saved channels, but left out everywhere else. */
+    val enabled: Boolean = true,
 )
 
 @Serializable
