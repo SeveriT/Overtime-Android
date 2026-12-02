@@ -11,7 +11,7 @@ Get the latest APK from [Releases](https://github.com/SeveriT/Overtime-Android/r
 - **Live TV** from M3U playlists and Xtream Codes logins, with groups, favourites, search and now/next info
 - **TV guide** grid with programme details
 - **Live rewind**: pause and go back up to 5 minutes
-- **Movies & series** from Xtream Codes, with details, seasons and episodes
+- **Movies & series** from Xtream Codes, with details, seasons, episodes and Up next
 - **Continue watching** for movies and series
 - **Next Player's video player**: local videos, network shares and streams, hardware and software decoding, subtitles and picture-in-picture
 
