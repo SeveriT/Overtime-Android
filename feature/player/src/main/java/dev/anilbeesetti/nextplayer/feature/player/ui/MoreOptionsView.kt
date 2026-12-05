@@ -53,6 +53,7 @@ fun BoxScope.MoreOptionsView(
     show: Boolean,
     inlineActionCount: Int,
     mediaInfo: MediaInfo?,
+    isLiveTv: Boolean = false,
     onOptionClick: (OverlayView) -> Unit,
     onShare: (() -> Unit)?,
     onRename: (() -> Unit)?,
@@ -114,6 +115,7 @@ fun BoxScope.MoreOptionsView(
                     MoreOptionsButtons(
                         modifier = Modifier.focusRequester(buttonsFocusRequester).focusGroup(),
                         inlineActionCount = inlineActionCount,
+                        isLiveTv = isLiveTv,
                         onOptionClick = onOptionClick,
                         onShare = onShare,
                         onRename = onRename,
@@ -129,12 +131,15 @@ fun BoxScope.MoreOptionsView(
 private fun MoreOptionsButtons(
     modifier: Modifier,
     inlineActionCount: Int,
+    isLiveTv: Boolean,
     onOptionClick: (OverlayView) -> Unit,
     onShare: (() -> Unit)?,
     onRename: (() -> Unit)?,
     onInfo: (() -> Unit)?,
 ) {
+    // Overtime: no subtitles option on live TV (live channels have none).
     val trackOptions = PlayerTopAction.entries.drop(inlineActionCount)
+        .filterNot { isLiveTv && it == PlayerTopAction.SUBTITLE }
     val minColumnWidth = 72.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
     val columnGap = 8.dp
     BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {

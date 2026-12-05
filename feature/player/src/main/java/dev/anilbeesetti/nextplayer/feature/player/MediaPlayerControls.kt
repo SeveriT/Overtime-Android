@@ -254,6 +254,7 @@ internal fun MediaPlayerControls(
                 renamedVideoTitles = state.renamedVideoTitles,
                 inlineActionCount = inlineActionCount,
                 mediaInfo = mediaInfo,
+                isLiveTv = rememberIsLiveTv(player),
                 onDismiss = ::dismissOverlay,
                 onShowOverlay = ::showOverlay,
                 onShare = (::shareCurrentVideo).takeIf { currentShareUri() != null },
