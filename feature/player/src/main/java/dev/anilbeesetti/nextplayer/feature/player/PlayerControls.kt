@@ -59,6 +59,7 @@ fun PlayerControls(
     onPictureInPictureClick: () -> Unit,
     modifier: Modifier = Modifier,
     middleControlsModifier: Modifier = Modifier,
+    dynamicRangeLabelRes: Int? = null,
 ) {
     val isLiveTv = rememberIsLiveTv(player)
     Box(
@@ -73,6 +74,7 @@ fun PlayerControls(
             ) {
                 ControlsTopView(
                     title = title,
+                    dynamicRangeLabelRes = dynamicRangeLabelRes,
                     videoDecoderMode = videoDecoderMode,
                     isLiveTv = isLiveTv,
                     inlineActionCount = inlineActionCount,
