@@ -94,6 +94,8 @@ class PlayerViewModel(
 
             is PlayerAction.ToggleTimeDisplay -> toggleTimeDisplay()
 
+            is PlayerAction.SetAutoPip -> setAutoPip(action.enabled)
+
             is PlayerAction.OnVideoZoomEvent -> onVideoZoomEvent(action.event)
 
             is PlayerAction.OnSubtitleOptionEvent -> onSubtitleOptionEvent(action.event)
@@ -140,6 +142,12 @@ class PlayerViewModel(
     private fun setLoopMode(loopMode: LoopMode) {
         viewModelScope.launch {
             preferencesRepository.updatePlayerPreferences { it.copy(loopMode = loopMode) }
+        }
+    }
+
+    private fun setAutoPip(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences { it.copy(autoPip = enabled) }
         }
     }
 
@@ -228,6 +236,9 @@ sealed interface PlayerAction {
     data class UpdateSubtitleOffset(val y: Float) : PlayerAction
     data class SetLoopMode(val loopMode: LoopMode) : PlayerAction
     data object ToggleTimeDisplay : PlayerAction
+
+    // Overtime: the picture-in-picture switch in the player's More menu (Settings > Player too)
+    data class SetAutoPip(val enabled: Boolean) : PlayerAction
     data class OnVideoZoomEvent(val event: VideoZoomEvent) : PlayerAction
     data class OnSubtitleOptionEvent(val event: SubtitleOptionsEvent) : PlayerAction
 }

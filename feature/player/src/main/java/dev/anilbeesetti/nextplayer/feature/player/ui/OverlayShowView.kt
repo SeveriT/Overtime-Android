@@ -41,6 +41,8 @@ internal fun BoxScope.OverlayShowView(
     hdrEnabled: Boolean = false,
     hdrSwitchInProgress: Boolean = false,
     onHdrEnabledChange: ((Boolean) -> Unit)? = null,
+    autoPip: Boolean = false,
+    onAutoPipChange: ((Boolean) -> Unit)? = null,
 ) {
     Box(
         modifier = Modifier
@@ -120,6 +122,8 @@ internal fun BoxScope.OverlayShowView(
         hdrEnabled = hdrEnabled,
         hdrSwitchInProgress = hdrSwitchInProgress,
         onHdrEnabledChange = onHdrEnabledChange,
+        autoPip = autoPip,
+        onAutoPipChange = onAutoPipChange,
     )
 
     ChaptersView(

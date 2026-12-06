@@ -72,4 +72,27 @@ class IptvBackupTest {
             repo.watching.value.map { it.url },
         )
     }
+
+    @Test
+    fun hiddenChannelsAndGuideRefreshComeBack() {
+        repo.setHidden(
+            "ch2",
+            true,
+        )
+        repo.setGuideRefreshHours(3)
+        val backup = repo.backup(includeSources = false)
+
+        repo.setHidden(
+            "ch2",
+            false,
+        )
+        repo.setGuideRefreshHours(24)
+        repo.restore(backup)
+
+        assertTrue("ch2" in repo.hidden.value)
+        assertEquals(
+            3,
+            repo.guideRefreshHours.value,
+        )
+    }
 }

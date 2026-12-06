@@ -70,6 +70,8 @@ fun BoxScope.MoreOptionsView(
     hdrEnabled: Boolean = false,
     hdrSwitchInProgress: Boolean = false,
     onHdrEnabledChange: ((Boolean) -> Unit)? = null,
+    autoPip: Boolean = false,
+    onAutoPipChange: ((Boolean) -> Unit)? = null,
 ) {
     val buttonsFocusRequester = remember { FocusRequester() }
     val infoFocusRequester = remember { FocusRequester() }
@@ -136,6 +138,8 @@ fun BoxScope.MoreOptionsView(
                         hdrEnabled = hdrEnabled,
                         hdrSwitchInProgress = hdrSwitchInProgress,
                         onHdrEnabledChange = onHdrEnabledChange,
+                        autoPip = autoPip,
+                        onAutoPipChange = onAutoPipChange,
                     )
                 }
             }
@@ -155,6 +159,8 @@ private fun MoreOptionsButtons(
     hdrEnabled: Boolean,
     hdrSwitchInProgress: Boolean,
     onHdrEnabledChange: ((Boolean) -> Unit)?,
+    autoPip: Boolean,
+    onAutoPipChange: ((Boolean) -> Unit)?,
 ) {
     // Overtime: no subtitles option on live TV (live channels have none).
     val trackOptions = PlayerTopAction.entries.drop(inlineActionCount)
@@ -210,32 +216,62 @@ private fun MoreOptionsButtons(
                     key = R.string.hdr_playback,
                     span = { GridItemSpan(maxLineSpan) },
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .tvFocusRing(shape = RoundedCornerShape(4.dp))
-                            .clip(RoundedCornerShape(4.dp))
-                            .toggleable(
-                                value = hdrEnabled,
-                                enabled = !hdrSwitchInProgress,
-                                role = Role.Switch,
-                                onValueChange = onHdrEnabledChange,
-                            )
-                            .heightIn(min = 48.dp)
-                            .padding(4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(text = stringResource(R.string.hdr_playback))
-                        Switch(
-                            checked = hdrEnabled,
-                            enabled = !hdrSwitchInProgress,
-                            onCheckedChange = null,
-                        )
-                    }
+                    MoreOptionSwitch(
+                        label = stringResource(R.string.hdr_playback),
+                        checked = hdrEnabled,
+                        enabled = !hdrSwitchInProgress,
+                        onCheckedChange = onHdrEnabledChange,
+                    )
+                }
+            }
+            // Overtime: picture-in-picture on leaving the player, the same setting as
+            // Settings > Player > Picture in Picture Mode
+            if (onAutoPipChange != null) {
+                item(
+                    key = R.string.pip_settings,
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    MoreOptionSwitch(
+                        label = stringResource(R.string.pip_settings),
+                        checked = autoPip,
+                        enabled = true,
+                        onCheckedChange = onAutoPipChange,
+                    )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun MoreOptionSwitch(
+    label: String,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .tvFocusRing(shape = RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(4.dp))
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            )
+            .heightIn(min = 48.dp)
+            .padding(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(text = label)
+        Switch(
+            checked = checked,
+            enabled = enabled,
+            onCheckedChange = null,
+        )
     }
 }
 

@@ -266,8 +266,9 @@ class IptvRepository(context: Context) {
     }
 
     /**
-     * Overtime's part of the settings backup: favourite channels and groups, and Continue watching.
-     * With [includeSources], also the sources, whose addresses and logins are credentials.
+     * Overtime's part of the settings backup: favourite channels and groups, hidden channels,
+     * Continue watching and the guide refresh setting. With [includeSources], also the sources
+     * (switched on or off), whose addresses and logins are credentials.
      */
     fun backup(includeSources: Boolean): JsonObject {
         val strings = SetSerializer(String.serializer())
@@ -322,6 +323,10 @@ class IptvRepository(context: Context) {
                     ),
                     _dismissed.value,
                 ),
+            )
+            put(
+                BACKUP_GUIDE_REFRESH,
+                JsonPrimitive(_guideRefreshHours.value),
             )
         }
     }
@@ -415,6 +420,10 @@ class IptvRepository(context: Context) {
                 ),
             )
         }
+        part(
+            BACKUP_GUIDE_REFRESH,
+            Int.serializer(),
+        )?.takeIf { it in GUIDE_REFRESH_CHOICES }?.let(::setGuideRefreshHours)
         part(
             BACKUP_WATCHING,
             ListSerializer(WatchEntry.serializer()),
@@ -861,6 +870,7 @@ class IptvRepository(context: Context) {
         private const val BACKUP_HIDDEN = "hiddenChannels"
         private const val BACKUP_WATCHING = "continueWatching"
         private const val BACKUP_DISMISSED = "continueWatchingDismissed"
+        private const val BACKUP_GUIDE_REFRESH = "guideRefreshHours"
 
         /** Remembered movies and episodes; the oldest are forgotten past this. */
         private const val MAX_WATCHING = 3_000

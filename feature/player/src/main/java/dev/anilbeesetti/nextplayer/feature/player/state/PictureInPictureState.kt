@@ -55,6 +55,8 @@ fun rememberPictureInPictureState(
     DisposableEffect(key1 = activity) {
         pictureInPictureState.handleListeners(disposableEffectScope = this)
     }
+    // Overtime: the setting can change while the player is open (its More menu has a switch)
+    LaunchedEffect(key1 = autoEnter) { pictureInPictureState.updateAutoEnter(autoEnter) }
     LaunchedEffect(key1 = player) { pictureInPictureState.observe() }
     return pictureInPictureState
 }
@@ -70,7 +72,7 @@ fun rememberPictureInPictureState(
 class PictureInPictureState(
     private val player: Player,
     private val activity: ComponentActivity,
-    private val autoEnter: Boolean = true,
+    private var autoEnter: Boolean = true,
 ) {
     companion object {
         private const val PIP_INTENT_ACTION = "pip_action"
@@ -138,6 +140,12 @@ class PictureInPictureState(
         }
 
         if (changed) applyPictureInPictureParams()
+    }
+
+    fun updateAutoEnter(enabled: Boolean) {
+        if (autoEnter == enabled) return
+        autoEnter = enabled
+        applyPictureInPictureParams()
     }
 
     fun enterPictureInPictureMode(): Boolean {

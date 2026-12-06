@@ -457,7 +457,10 @@ class PlayerActivity : ComponentActivity() {
             // Overtime: live TV keeps going as audio when the screen is switched off.
             val liveWithScreenOff = currentMediaItem?.isApiLive == true &&
                 !getSystemService(PowerManager::class.java).isInteractive
-            val shouldPlayInBackground = playInBackground || liveWithScreenOff ||
+            // Overtime: with picture-in-picture switched off, leaving the player keeps it playing
+            // (as audio) instead of pausing. Closing a PiP window opened by hand still stops it.
+            val leftWithPipOff = !playerPreferences.autoPip && !isInPictureInPictureMode
+            val shouldPlayInBackground = playInBackground || liveWithScreenOff || leftWithPipOff ||
                 (playerApi.sticky ?: playerPreferences.autoBackgroundPlay)
             if (subtitleFileSuspendLauncher.isAwaitingResult ||
                 audioFileSuspendLauncher.isAwaitingResult ||

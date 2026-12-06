@@ -257,6 +257,12 @@ internal fun MediaPlayerControls(
                 hdrEnabled = state.decoderServiceState.hdrEnabled,
                 hdrSwitchInProgress = state.decoderServiceState.hdrSwitchInProgress,
                 onHdrEnabledChange = onHdrEnabledChange,
+                autoPip = playerPreferences.autoPip,
+                onAutoPipChange = if (isPipSupported) {
+                    { enabled -> onAction(PlayerAction.SetAutoPip(enabled)) }
+                } else {
+                    null
+                },
                 videoContentScale = videoZoomAndContentScaleState.videoContentScale,
                 renamedVideoTitles = state.renamedVideoTitles,
                 inlineActionCount = inlineActionCount,
