@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Generated layers: tools/make_icon.py in the Overtime Windows repo, with its Android option. The monochrome
-     layer (themed icons) stays the plain vector glyph. -->
+<!-- Generated foreground: tools/make_icon.py in the Overtime Windows repo, with its Android option. It holds the
+     whole wavy icon on a transparent background, so launchers show the waves instead of their own mask shape.
+     The monochrome layer (themed icons) is the plain vector play triangle. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@mipmap/ic_launcher_background" />
+    <background android:drawable="@android:color/transparent" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />
     <monochrome android:drawable="@drawable/ic_launcher_foreground" />
 </adaptive-icon>
