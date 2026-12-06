@@ -16,11 +16,10 @@ Get the latest APK from [Releases](https://github.com/SeveriT/Overtime-Android/r
 - **Movies & series** from Xtream Codes, with details, seasons, episodes and Up next
 - **Continue watching** for movies and series
 - **Next Player's video player**: local videos, network shares and streams, hardware and software decoding, subtitles and picture-in-picture
-- **App icon** shared with the Windows app: a hollow play button on a wavy light blue shape, shown as it is by launchers, the splash screen and recent apps
 
 ## Credits
 
-Based on [Next Player](https://github.com/anilbeesetti/nextplayer) by Anil Kumar Beesetti and its contributors. The app icon's play button is Next Player's.
+Based on [Next Player](https://github.com/anilbeesetti/nextplayer) by Anil Kumar Beesetti and its contributors.
 
 ## License
 
