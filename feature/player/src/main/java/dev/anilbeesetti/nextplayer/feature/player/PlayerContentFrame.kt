@@ -126,7 +126,7 @@ fun PlayerContentFrame(
             bitmapModifier = videoModifier,
             cuesState = cuesState,
             positionState = subtitlePositionState,
-            isInPictureInPictureMode = pictureInPictureState.isInPictureInPictureMode,
+            isInPictureInPictureMode = inPip,
             configuration = subtitleConfiguration,
         )
 
