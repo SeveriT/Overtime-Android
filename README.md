@@ -10,7 +10,7 @@ Get the latest APK from [Releases](https://github.com/SeveriT/Overtime-Android/r
 
 ## Features
 
-- **Live TV** from M3U playlists and Xtream Codes logins, with groups, favourites, search and now/next info
+- **Live TV** from M3U playlists and Xtream Codes logins, with groups, favourites, search and now/next info. Channels keep the audio and subtitle language you last picked
 - **TV guide** grid with programme details
 - **Live rewind**: pause and go back up to 5 minutes
 - **Movies & series** from Xtream Codes, with details, seasons, episodes and Up next
