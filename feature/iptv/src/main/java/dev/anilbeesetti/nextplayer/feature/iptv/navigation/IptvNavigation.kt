@@ -19,6 +19,8 @@ import dev.anilbeesetti.nextplayer.feature.iptv.screens.livetv.LiveTvScreen
 import dev.anilbeesetti.nextplayer.feature.iptv.screens.livetv.LiveTvViewModel
 import dev.anilbeesetti.nextplayer.feature.iptv.screens.sources.SourcesScreen
 import dev.anilbeesetti.nextplayer.feature.iptv.screens.sources.SourcesViewModel
+import dev.anilbeesetti.nextplayer.feature.iptv.screens.trakt.TraktScreen
+import dev.anilbeesetti.nextplayer.feature.iptv.screens.trakt.TraktViewModel
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -83,6 +85,23 @@ fun NavBackStack<NavKey>.navigateToHiddenChannels() {
 fun EntryProviderScope<NavKey>.hiddenChannelsEntry(onNavigateUp: () -> Unit) {
     entry<HiddenChannelsRoute> {
         HiddenChannelsScreen(onNavigateUp = onNavigateUp)
+    }
+}
+
+@Serializable
+object TraktRoute : NavKey
+
+fun NavBackStack<NavKey>.navigateToTrakt() {
+    add(element = TraktRoute)
+}
+
+/** Settings > Trakt. */
+fun EntryProviderScope<NavKey>.traktEntry(onNavigateUp: () -> Unit) {
+    entry<TraktRoute> {
+        TraktScreen(
+            viewModel = koinViewModel<TraktViewModel>(),
+            onNavigateUp = onNavigateUp,
+        )
     }
 }
 

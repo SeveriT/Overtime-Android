@@ -23,6 +23,8 @@ data class LibraryItem(
     /** Movie file extension for the play URL (mkv, mp4…). */
     val extension: String? = null,
     val backdrop: String? = null,
+    /** TMDB id when the provider lists one: lets Trakt titles be matched exactly. */
+    val tmdb: String? = null,
 )
 
 data class MovieDetails(

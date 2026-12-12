@@ -15,6 +15,7 @@ Get the latest APK from [Releases](https://github.com/SeveriT/Overtime-Android/r
 - **Live rewind**: pause and go back up to 5 minutes
 - **Movies & series** from Xtream Codes, with details, seasons, episodes and Up next
 - **Continue watching** for movies and series
+- **Trakt**: your watchlist in Movies & series, scrobbling and watched history (sign in with your own Trakt API app in Settings)
 - **Next Player's video player**: local videos, network shares and streams, hardware and software decoding, subtitles and picture-in-picture
 
 ## Credits

@@ -83,6 +83,7 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Swipe
@@ -186,6 +187,7 @@ object NextIcons {
     val ButtonsPosition = Icons.Rounded.AppSettingsAlt
     val Close = Icons.Rounded.Close
     val History = Icons.Rounded.History
+    val Trakt = Icons.Rounded.Sync
     val Pan = Icons.Rounded.PanToolAlt
     val HideSource = Icons.Rounded.HideSource
     val SelectAll = Icons.Rounded.SelectAll

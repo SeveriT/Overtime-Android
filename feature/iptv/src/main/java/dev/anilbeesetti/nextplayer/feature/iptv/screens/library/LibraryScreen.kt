@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -200,6 +201,38 @@ fun LibraryScreen(
                     contentPadding = PaddingValues(horizontal = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    if (state.trakt) {
+                        item(key = LibraryViewModel.WATCHLIST) {
+                            val selected = state.categoryId == LibraryViewModel.WATCHLIST
+                            FilterChip(
+                                selected = selected,
+                                onClick = {
+                                    if (selected) {
+                                        viewModel.refreshWatchlist()
+                                    } else {
+                                        viewModel.selectCategory(LibraryViewModel.WATCHLIST)
+                                    }
+                                },
+                                label = { Text(stringResource(R.string.trakt_watchlist)) },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Rounded.BookmarkBorder,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                },
+                            )
+                        }
+                    }
+                    item(key = LibraryViewModel.ALL_CATEGORIES) {
+                        FilterChip(
+                            selected = state.categoryId == LibraryViewModel.ALL_CATEGORIES,
+                            onClick = {
+                                viewModel.selectCategory(LibraryViewModel.ALL_CATEGORIES)
+                            },
+                            label = { Text(stringResource(R.string.library_all)) },
+                        )
+                    }
                     items(
                         state.categories,
                         key = { it.id },
@@ -232,6 +265,24 @@ fun LibraryScreen(
                     modifier = Modifier.padding(16.dp),
                 )
             }
+            val onWatchlist = state.categoryId == LibraryViewModel.WATCHLIST &&
+                state.query.isBlank()
+            if (onWatchlist && !state.loading && state.notInLibrary.isNotEmpty()) {
+                Text(
+                    stringResource(
+                        R.string.trakt_not_in_library,
+                        state.notInLibrary.joinToString(", "),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(
+                        horizontal = 16.dp,
+                        vertical = 4.dp,
+                    ),
+                )
+            }
             if (!state.loading && state.error == null && state.items.isEmpty() &&
                 (state.query.isNotBlank() || state.categoryId != null)
             ) {
@@ -239,6 +290,8 @@ fun LibraryScreen(
                     stringResource(
                         if (state.query.isNotBlank()) {
                             R.string.library_no_match
+                        } else if (onWatchlist) {
+                            R.string.trakt_watchlist_empty
                         } else {
                             R.string.library_empty_category
                         },

@@ -210,6 +210,10 @@ class XtreamClient(private val http: HttpText, private val json: Json) {
             categoryId = obj.str("category_id"),
             extension = obj.firstOf("container_extension"),
             backdrop = obj.firstImage("backdrop_path"),
+            tmdb = obj.firstOf(
+                "tmdb",
+                "tmdb_id",
+            )?.takeIf { it.all(Char::isDigit) && it.trimStart('0').isNotEmpty() },
         )
     }
 

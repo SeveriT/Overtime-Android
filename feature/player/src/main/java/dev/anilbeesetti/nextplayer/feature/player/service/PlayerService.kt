@@ -64,6 +64,7 @@ import dev.anilbeesetti.nextplayer.core.model.PlayerPreferences
 import dev.anilbeesetti.nextplayer.core.model.Resume
 import dev.anilbeesetti.nextplayer.core.ui.R as coreUiR
 import dev.anilbeesetti.nextplayer.feature.iptv.data.IptvRepository
+import dev.anilbeesetti.nextplayer.feature.iptv.trakt.TraktRepository
 import dev.anilbeesetti.nextplayer.feature.player.PlayerActivity
 import dev.anilbeesetti.nextplayer.feature.player.R
 import dev.anilbeesetti.nextplayer.feature.player.extensions.addAdditionalSubtitleConfiguration
@@ -138,6 +139,12 @@ class PlayerService : MediaSessionService() {
 
     /** Overtime: remembers the live channel watched last (Live TV's resume button). */
     private val iptvRepository: IptvRepository by inject()
+
+    /** Overtime: scrobbles movies and episodes from Movies & series to Trakt. */
+    private val traktRepository: TraktRepository by inject()
+    private val traktListener by lazy {
+        TraktScrobbleListener(traktRepository) { mediaSession?.player }
+    }
 
     private val imageLoader: ImageLoader by inject()
 
@@ -1172,6 +1179,7 @@ class PlayerService : MediaSessionService() {
             .also {
                 it.setPlaybackSpeed(playerPreferences.defaultPlaybackSpeed)
                 it.addListener(playbackStateListener)
+                it.addListener(traktListener)
                 it.pauseAtEndOfMediaItems = !playerPreferences.autoplay
                 it.repeatMode = when (playerPreferences.loopMode) {
                     LoopMode.OFF -> Player.REPEAT_MODE_OFF
@@ -1280,9 +1288,11 @@ class PlayerService : MediaSessionService() {
         loudnessEnhancer?.release()
         loudnessEnhancer = null
         mediaSession?.run {
+            traktListener.release(player)
             player.clearMediaItems()
             player.stop()
             player.removeListener(playbackStateListener)
+            player.removeListener(traktListener)
             decoderManager.detach()
             player.release()
             release()

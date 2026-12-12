@@ -113,6 +113,7 @@ enum class Setting {
     SUBTITLE,
     GENERAL,
     HIDDEN_CHANNELS,
+    TRAKT,
     ABOUT,
 }
 
@@ -170,6 +171,13 @@ private enum class SettingRow(
         descriptionResId = R.string.live_tv_settings_description,
         icon = NextIcons.LiveTv,
         setting = Setting.HIDDEN_CHANNELS,
+    ),
+    // Overtime: Trakt watchlist and scrobbling for Movies & series
+    TRAKT(
+        titleResId = R.string.trakt,
+        descriptionResId = R.string.trakt_settings_description,
+        icon = NextIcons.Trakt,
+        setting = Setting.TRAKT,
     ),
     ABOUT(
         titleResId = R.string.about_name,

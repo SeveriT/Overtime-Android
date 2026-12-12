@@ -5,6 +5,8 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import dev.anilbeesetti.nextplayer.feature.iptv.navigation.hiddenChannelsEntry
 import dev.anilbeesetti.nextplayer.feature.iptv.navigation.navigateToHiddenChannels
+import dev.anilbeesetti.nextplayer.feature.iptv.navigation.navigateToTrakt
+import dev.anilbeesetti.nextplayer.feature.iptv.navigation.traktEntry
 import dev.anilbeesetti.nextplayer.settings.Setting
 import dev.anilbeesetti.nextplayer.settings.navigation.aboutPreferencesEntry
 import dev.anilbeesetti.nextplayer.settings.navigation.appearancePreferencesEntry
@@ -43,6 +45,7 @@ fun EntryProviderScope<NavKey>.settingsNavGraph(backStack: NavBackStack<NavKey>)
                 Setting.SUBTITLE -> backStack.navigateToSubtitlePreferences()
                 Setting.GENERAL -> backStack.navigateToGeneralPreferences()
                 Setting.HIDDEN_CHANNELS -> backStack.navigateToHiddenChannels()
+                Setting.TRAKT -> backStack.navigateToTrakt()
                 Setting.ABOUT -> backStack.navigateToAboutPreferences()
             }
         },
@@ -84,6 +87,9 @@ fun EntryProviderScope<NavKey>.settingsNavGraph(backStack: NavBackStack<NavKey>)
         onNavigateUp = { backStack.removeLastIfNotRoot() },
     )
     hiddenChannelsEntry(
+        onNavigateUp = { backStack.removeLastIfNotRoot() },
+    )
+    traktEntry(
         onNavigateUp = { backStack.removeLastIfNotRoot() },
     )
 }

@@ -11,6 +11,7 @@ import dev.anilbeesetti.nextplayer.feature.iptv.model.LibraryKind
 import dev.anilbeesetti.nextplayer.feature.iptv.model.MovieDetails
 import dev.anilbeesetti.nextplayer.feature.iptv.model.SeriesDetails
 import dev.anilbeesetti.nextplayer.feature.iptv.model.WatchEntry
+import dev.anilbeesetti.nextplayer.feature.iptv.trakt.TraktRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +31,10 @@ data class LibraryUiState(
     val query: String = "",
     val loading: Boolean = false,
     val error: String? = null,
+    /** Signed in to Trakt: the Watchlist chip shows. */
+    val trakt: Boolean = false,
+    /** Watchlist titles of this kind the library doesn't have. */
+    val notInLibrary: List<String> = emptyList(),
 )
 
 /** A movie or episode ready for the player: its stream address and a title to show. */
@@ -40,11 +45,15 @@ data class PlayableItem(val url: String, val title: String)
  * library of that kind (loaded once per session).
  */
 @KoinViewModel
-class LibraryViewModel(private val repository: IptvRepository) : ViewModel() {
+class LibraryViewModel(
+    private val repository: IptvRepository,
+    private val trakt: TraktRepository,
+) : ViewModel() {
     private val _state = MutableStateFlow(
         LibraryUiState(
             sources = repository.librarySources,
             sourceId = repository.librarySources.firstOrNull()?.id,
+            trakt = trakt.config.value.signedIn,
         ),
     )
     val state: StateFlow<LibraryUiState> = _state.asStateFlow()
@@ -61,6 +70,11 @@ class LibraryViewModel(private val repository: IptvRepository) : ViewModel() {
 
     /** Picks up Xtream sources added (or removed) since the screen was made. */
     fun reloadSources() {
+        val signedIn = trakt.config.value.signedIn
+        if (signedIn != _state.value.trakt) {
+            _state.update { it.copy(trakt = signedIn) }
+            if (!signedIn && _state.value.categoryId == WATCHLIST) selectCategory(ALL_CATEGORIES)
+        }
         val sources = repository.librarySources
         if (sources == _state.value.sources) return
         val keep = _state.value.sourceId?.takeIf { id -> sources.any { it.id == id } }
@@ -100,13 +114,18 @@ class LibraryViewModel(private val repository: IptvRepository) : ViewModel() {
             it.copy(
                 categoryId = id,
                 query = "",
+                notInLibrary = emptyList(),
             )
+        }
+        if (id == WATCHLIST) {
+            loadWatchlist()
+            return
         }
         load {
             repository.libraryItems(
                 it,
                 _state.value.kind,
-                id,
+                id.takeUnless { id == ALL_CATEGORIES },
             )
         }
     }
@@ -153,7 +172,8 @@ class LibraryViewModel(private val repository: IptvRepository) : ViewModel() {
                         loading = false,
                     )
                 }
-                categories.firstOrNull()?.let { selectCategory(it.id) }
+                // Overtime: the whole library first (the All chip); categories narrow it down.
+                if (categories.isNotEmpty()) selectCategory(ALL_CATEGORIES)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -165,6 +185,36 @@ class LibraryViewModel(private val repository: IptvRepository) : ViewModel() {
                 }
             }
         }
+    }
+
+    /** The Trakt watchlist, as the items of this library that are on it, newest added first. */
+    private fun loadWatchlist(force: Boolean = false) {
+        val kind = _state.value.kind
+        load { source ->
+            if (force) trakt.watchlist(force = true)
+            val matches = trakt.watchlistIn(
+                source.id,
+                kind,
+                repository.libraryItems(
+                    source,
+                    kind,
+                    null,
+                ),
+            )
+            _state.update { state ->
+                state.copy(
+                    notInLibrary = matches.filter { it.items.isEmpty() }.map {
+                        it.title.title + it.title.year?.let { year -> " ($year)" }.orEmpty()
+                    },
+                )
+            }
+            matches.flatMap { it.items }.distinctBy { it.id }
+        }
+    }
+
+    /** Tapping the Watchlist chip again: asks Trakt again (the list is otherwise kept 5 min). */
+    fun refreshWatchlist() {
+        if (_state.value.categoryId == WATCHLIST) loadWatchlist(force = true)
     }
 
     private fun load(block: suspend (IptvSource) -> List<LibraryItem>) {
@@ -198,8 +248,13 @@ class LibraryViewModel(private val repository: IptvRepository) : ViewModel() {
         }
     }
 
-    private companion object {
-        const val MAX_RESULTS = 300
+    companion object {
+        /** categoryId of the All chip: every movie or series, not one category. */
+        const val ALL_CATEGORIES = "overtime_all"
+
+        /** categoryId of the Watchlist chip: the Trakt watchlist found in this library. */
+        const val WATCHLIST = "overtime_trakt_watchlist"
+        private const val MAX_RESULTS = 300
     }
 }
 
