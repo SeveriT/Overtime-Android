@@ -58,6 +58,7 @@ import dev.anilbeesetti.nextplayer.feature.player.buttons.RotateButton
 import dev.anilbeesetti.nextplayer.feature.player.buttons.ShuffleButton
 import dev.anilbeesetti.nextplayer.feature.player.extensions.drawableRes
 import dev.anilbeesetti.nextplayer.feature.player.state.ChaptersState
+import dev.anilbeesetti.nextplayer.feature.player.state.rememberBarProgress
 import dev.anilbeesetti.nextplayer.feature.player.state.rememberChaptersState
 import dev.anilbeesetti.nextplayer.feature.player.ui.preview.rememberPreviewPlayer
 import dev.anilbeesetti.nextplayer.feature.player.ui.titleOrDefault
@@ -106,6 +107,8 @@ fun ControlsBottomView(
                 ),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            // Overtime: live channels' bar grows smoothly between position updates.
+            val barProgress = rememberBarProgress(player, progressState)
             Row(
                 modifier = Modifier
                     .focusProperties { onEnter = { timeButtonFocusRequester.requestFocus() } }
@@ -129,19 +132,19 @@ fun ControlsBottomView(
                             vertical = 1.dp,
                         ),
                     ) {
-                        val timeTextPositionMs by remember(progressState) {
+                        val timeTextPositionMs by remember(barProgress) {
                             derivedStateOf {
                                 val wholeSeconds =
-                                    progressState.currentPositionMs / MILLISECONDS_PER_SECOND
+                                    barProgress.positionMs / MILLISECONDS_PER_SECOND
                                 wholeSeconds * MILLISECONDS_PER_SECOND
                             }
                         }
                         Text(
                             text = buildString {
                                 val positionText = when (showRemainingTime) {
-                                    true -> if (progressState.durationMs != C.TIME_UNSET) {
+                                    true -> if (barProgress.durationMs != C.TIME_UNSET) {
                                         val remainingMs =
-                                            timeTextPositionMs - progressState.durationMs
+                                            timeTextPositionMs - barProgress.durationMs
                                         getStringForTime(remainingMs)
                                     } else {
                                         getStringForTime(C.TIME_UNSET)
@@ -151,7 +154,7 @@ fun ControlsBottomView(
                                 }
                                 append(positionText)
                                 append(" / ")
-                                append(getStringForTime(progressState.durationMs))
+                                append(getStringForTime(barProgress.durationMs))
                             },
                             style = MaterialTheme.typography.labelLarge,
                         )
@@ -221,8 +224,8 @@ fun ControlsBottomView(
                 }
             }
             PlayerSeekbar(
-                position = progressState.currentPositionMs.toFloat(),
-                duration = progressState.durationMs.toFloat(),
+                position = barProgress.positionMs.toFloat(),
+                duration = barProgress.durationMs.toFloat(),
                 chapters = chaptersState.chapters,
                 onSeek = { onSeek(it.toLong()) },
                 onSeekFinished = { onSeekEnd() },

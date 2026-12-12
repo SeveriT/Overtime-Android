@@ -18,6 +18,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +49,9 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.Chapter
 import dev.anilbeesetti.nextplayer.feature.player.LocalUseMaterialYouControls
 import dev.anilbeesetti.nextplayer.feature.player.state.currentChapterIndex
+import kotlin.math.abs
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -65,11 +70,25 @@ internal fun PlayerSeekbar(
     val currentOnSeekFinished by rememberUpdatedState(newValue = onSeekFinished)
     var isScrubbing by remember { mutableStateOf(value = false) }
     var lastSeekChapterIndex by remember(chapters) { mutableStateOf<Int?>(value = null) }
+    // Overtime: a tap or drag shows its spot at once and holds it until the player reports
+    // a position near it (seeks land late, especially on live), so a tap never looks ignored.
+    var heldValue by remember { mutableStateOf<Float?>(value = null) }
+    val currentPosition by rememberUpdatedState(newValue = position)
+    LaunchedEffect(heldValue, isScrubbing) {
+        val held = heldValue ?: return@LaunchedEffect
+        if (isScrubbing) return@LaunchedEffect
+        withTimeoutOrNull(timeMillis = HOLD_TIMEOUT_MS) {
+            snapshotFlow { currentPosition }.first { abs(it - held) <= HOLD_CATCH_UP_MS }
+        }
+        heldValue = null
+    }
+    val shownPosition = heldValue ?: position
     val onValueChange: (Float) -> Unit = { value ->
         isScrubbing = true
+        heldValue = value
         val chapterIndex = chapters.currentChapterIndex(value.toLong())
         val previousChapterIndex =
-            lastSeekChapterIndex ?: chapters.currentChapterIndex(position.toLong())
+            lastSeekChapterIndex ?: chapters.currentChapterIndex(shownPosition.toLong())
         if (chapterIndex != previousChapterIndex) {
             hapticFeedback.performHapticFeedback(HapticFeedbackType.SegmentTick)
         }
@@ -83,6 +102,11 @@ internal fun PlayerSeekbar(
             currentOnSeekFinished()
         }
     }
+    // The slider works on a fixed 0..1 range: it rebuilds its state (cancelling a tap mid-press)
+    // whenever its range changes, and a live channel's length grows every frame.
+    val totalMs = duration.takeIf { it > 0f } ?: 0f
+    val shownFraction = if (totalMs > 0f) (shownPosition / totalMs).coerceIn(0f, 1f) else 0f
+    val onFractionChange: (Float) -> Unit = { fraction -> onValueChange(fraction * totalMs) }
     val useMaterialYouControls = LocalUseMaterialYouControls.current
     DisposableEffect(key1 = useMaterialYouControls) {
         // Controls can disappear or change style before a pointer/key release reaches the slider.
@@ -101,9 +125,9 @@ internal fun PlayerSeekbar(
                 modifier = focusModifier,
                 isFocused = isFocused,
                 chapters = chapters,
-                value = position,
-                valueRange = 0f..(duration.takeIf { it > 0 } ?: 0f),
-                onValueChange = onValueChange,
+                value = shownFraction,
+                duration = totalMs,
+                onValueChange = onFractionChange,
                 onValueChangeFinished = onValueChangeFinished,
             )
         } else {
@@ -111,9 +135,9 @@ internal fun PlayerSeekbar(
                 modifier = focusModifier,
                 isFocused = isFocused,
                 chapters = chapters,
-                value = position,
-                valueRange = 0f..(duration.takeIf { it > 0 } ?: 0f),
-                onValueChange = onValueChange,
+                value = shownFraction,
+                duration = totalMs,
+                onValueChange = onFractionChange,
                 onValueChangeFinished = onValueChangeFinished,
             )
         }
@@ -126,7 +150,7 @@ internal fun PlayerSeekbar(
 private fun MaterialYouSlider(
     modifier: Modifier = Modifier,
     value: Float,
-    valueRange: ClosedFloatingPointRange<Float>,
+    duration: Float,
     onValueChange: (Float) -> Unit,
     onValueChangeFinished: () -> Unit,
     isFocused: Boolean = false,
@@ -148,11 +172,10 @@ private fun MaterialYouSlider(
 
     Slider(
         value = value,
-        valueRange = valueRange,
         onValueChange = onValueChange,
         onValueChangeFinished = onValueChangeFinished,
         interactionSource = interactionSource,
-        modifier = modifier.size(24.dp),
+        modifier = modifier.height(SEEKBAR_TOUCH_HEIGHT),
         track = { sliderState ->
             val disabledAlpha = 0.4f
 
@@ -162,7 +185,7 @@ private fun MaterialYouSlider(
                     .height(height = trackHeight)
                     .chapterGaps(
                         chapters = chapters,
-                        valueRange.endInclusive,
+                        duration,
                     ),
             ) {
                 val min = sliderState.valueRange.start
@@ -305,7 +328,7 @@ private fun DrawScope.drawRoundedRect(
 private fun SimpleSlider(
     modifier: Modifier = Modifier,
     value: Float,
-    valueRange: ClosedFloatingPointRange<Float>,
+    duration: Float,
     onValueChange: (Float) -> Unit,
     onValueChangeFinished: () -> Unit,
     isFocused: Boolean = false,
@@ -317,10 +340,9 @@ private fun SimpleSlider(
     )
     Slider(
         value = value,
-        valueRange = valueRange,
         onValueChange = onValueChange,
         onValueChangeFinished = onValueChangeFinished,
-        modifier = modifier.height(24.dp),
+        modifier = modifier.height(SEEKBAR_TOUCH_HEIGHT),
         thumb = {
             Box(
                 modifier = Modifier
@@ -350,15 +372,15 @@ private fun SimpleSlider(
                     .height(4.dp)
                     .chapterGaps(
                         chapters = chapters,
-                        valueRange.endInclusive,
+                        duration,
                     )
                     .clip(MaterialTheme.shapes.extraSmall)
                     .background(Color.White.copy(alpha = 0.5f)),
             ) {
-                if (valueRange.endInclusive > 0f) {
+                if (duration > 0f) {
                     Box(
                         modifier = Modifier
-                            .fillMaxWidth(fraction = value / valueRange.endInclusive)
+                            .fillMaxWidth(fraction = value)
                             .height(4.dp)
                             .background(MaterialTheme.colorScheme.primary),
                     )
@@ -395,3 +417,12 @@ private fun Modifier.chapterGaps(chapters: List<Chapter>, duration: Float): Modi
             ) { this@onDrawWithContent.drawContent() }
         }
     }
+
+/** Taller than the drawn track so the bar is easy to hit; the track stays centred. */
+private val SEEKBAR_TOUCH_HEIGHT = 32.dp
+
+/** How long a tapped spot is held while waiting for the player to report it. */
+private const val HOLD_TIMEOUT_MS = 3_000L
+
+/** The player is "there" once its position is this close to the tapped spot. */
+private const val HOLD_CATCH_UP_MS = 1_500f

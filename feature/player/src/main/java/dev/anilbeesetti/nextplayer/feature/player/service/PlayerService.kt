@@ -31,6 +31,7 @@ import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.exoplayer.DecoderCounters
 import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.ExoPlaybackException
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
@@ -1125,6 +1126,17 @@ class PlayerService : MediaSessionService() {
         val player = ExoPlayer.Builder(applicationContext)
             .setRenderersFactory(renderersFactory)
             .setTrackSelector(trackSelector)
+            // Overtime: start once 2 s is buffered instead of ExoPlayer's 2.5 s, matching the live TV cushion
+            // (Timeshift.CUSHION_MS), so channels and streams open faster. Other buffer sizes stay at the defaults.
+            .setLoadControl(
+                DefaultLoadControl.Builder()
+                    .setBufferDurationsMs(
+                        DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
+                        DefaultLoadControl.DEFAULT_MAX_BUFFER_MS,
+                        START_BUFFER_MS,
+                        DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
+                    ).build(),
+            )
             .setMediaSourceFactory(
                 ExternalAudioMediaSourceFactory(
                     ApiMediaSourceFactory(
@@ -1734,6 +1746,9 @@ private const val MAX_SESSION_ARTWORK_SIZE = 500
 
 /** Overtime: how often the session sends the position to the player screen (Media3 default 3 s). */
 private const val POSITION_UPDATE_DELAY_MS = 500L
+
+/** Overtime: how much ExoPlayer buffers before playback starts (its default is 2.5 s). */
+private const val START_BUFFER_MS = 2_000
 
 @get:UnstableApi
 @set:UnstableApi

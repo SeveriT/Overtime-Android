@@ -146,8 +146,12 @@ class Timeshift(private val root: File, private val bufferMs: Long = BUFFER_MS) 
         /** How far back live TV can be rewound (the Windows app's default). */
         const val BUFFER_MS = 5 * 60_000L
 
-        /** Live playback sits this far behind the recording so it never runs dry. */
-        const val CUSHION_MS = 3_000L
+        /**
+         * Live playback sits this far behind the recording so it never runs dry. It is also how long a channel
+         * waits after its first keyframe before it starts: 2 s opens channels faster than the original 3 s (1 s was too
+         * tight on some streams).
+         */
+        const val CUSHION_MS = 2_000L
     }
 }
 
