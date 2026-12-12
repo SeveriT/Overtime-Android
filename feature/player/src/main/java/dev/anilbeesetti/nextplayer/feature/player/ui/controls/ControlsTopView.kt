@@ -151,9 +151,7 @@ fun ControlsTopView(
                     )
                 }
             }
-            // Overtime: live channels have no subtitles, so live TV leaves that button out.
             val actions = PlayerTopAction.entries.take(inlineActionCount.coerceAtLeast(0))
-                .filterNot { isLiveTv && it == PlayerTopAction.SUBTITLE }
             for (action in actions) {
                 PlayerButton(
                     onClick = when (action) {

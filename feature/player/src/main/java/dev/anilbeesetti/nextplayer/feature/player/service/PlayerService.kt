@@ -95,6 +95,7 @@ import dev.anilbeesetti.nextplayer.feature.player.streaminfo.StreamInfo
 import dev.anilbeesetti.nextplayer.feature.player.timeshift.Timeshift
 import dev.anilbeesetti.nextplayer.feature.player.timeshift.TimeshiftPlayer
 import dev.anilbeesetti.nextplayer.feature.player.utils.hasApiPosition
+import dev.anilbeesetti.nextplayer.feature.player.utils.isApiLive
 import dev.anilbeesetti.nextplayer.feature.player.utils.isExplicitPlaylistItem
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.DecoderManager
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.NextRenderersFactory
@@ -151,6 +152,7 @@ class PlayerService : MediaSessionService() {
     private var pendingMediaItemsRequest:
         ListenableFuture<MediaSession.MediaItemsWithStartPosition>? = null
     private var pendingAudioSelection: Pair<String, Uri>? = null
+    private val liveTrackMemory by lazy { LiveTrackMemory(this) }
 
     private var loudnessEnhancer: LoudnessEnhancer? = null
     private var currentVolumeGain: Int = 0
@@ -405,6 +407,14 @@ class PlayerService : MediaSessionService() {
             serviceScope.launch {
                 mediaSession?.player?.currentTracks?.let(block = ::handleUnsupportedTracks)
             }
+            // Overtime: live channels open with the last audio/subtitle language picked. Checked on
+            // every change, since the rewind buffer reopens the stream with new track groups.
+            val sessionPlayer = mediaSession?.player
+            if (sessionPlayer?.currentMediaItem?.isApiLive == true) {
+                isMediaItemReady = isMediaItemReady || tracks.groups.isNotEmpty()
+                if (tracks.groups.isNotEmpty()) liveTrackMemory.apply(sessionPlayer, tracks)
+                return
+            }
             if (!isMediaItemReady && tracks.groups.isNotEmpty()) {
                 isMediaItemReady = true
 
@@ -447,6 +457,10 @@ class PlayerService : MediaSessionService() {
             super.onTrackSelectionParametersChanged(parameters)
             val player = mediaSession?.player ?: return
             val currentMediaItem = player.currentMediaItem ?: return
+            if (currentMediaItem.isApiLive) {
+                liveTrackMemory.remember(player)
+                return
+            }
 
             val audioTrackIndex = player.getManuallySelectedTrackIndex(C.TRACK_TYPE_AUDIO)
             val subtitleTrackIndex = player.getManuallySelectedTrackIndex(C.TRACK_TYPE_TEXT)
