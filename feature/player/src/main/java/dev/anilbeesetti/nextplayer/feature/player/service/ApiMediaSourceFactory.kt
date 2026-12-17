@@ -1,6 +1,7 @@
 package dev.anilbeesetti.nextplayer.feature.player.service
 
 import android.content.Context
+import android.webkit.MimeTypeMap
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.ParserException
@@ -24,6 +25,7 @@ import dev.anilbeesetti.nextplayer.feature.player.utils.apiHeaders
 import dev.anilbeesetti.nextplayer.feature.player.utils.isApiLive
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegMediaSourceFactory
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.FfmpegSubtitleExtractorsFactory
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.SubtitleRenderingMode
 import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.withFfmpegSubtitles
 
 /** Creates independent sources so headers follow an item, including manifests, segments and subtitles. */
@@ -31,6 +33,7 @@ import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.withFfmpegSubtitles
 internal class ApiMediaSourceFactory(
     private val context: Context,
     private val dataSourceFactory: DataSource.Factory,
+    private val applyEmbeddedStyles: () -> Boolean,
     private val timeshift: Timeshift? = null,
 ) : MediaSource.Factory by DefaultMediaSourceFactory(
     context,
@@ -53,16 +56,27 @@ internal class ApiMediaSourceFactory(
             dataSourceFactory,
             mediaItem.apiHeaders,
         )
+        val useEmbeddedStyles = applyEmbeddedStyles()
         if (mediaItem.usesFfmpegExtractor) {
-            return FfmpegMediaSourceFactory(sources).createMediaSource(mediaItem)
+            return FfmpegMediaSourceFactory(sources).createMediaSource(
+                item = mediaItem,
+                subtitleRenderingMode = if (useEmbeddedStyles) {
+                    SubtitleRenderingMode.FFMPEG
+                } else {
+                    SubtitleRenderingMode.MEDIA3
+                },
+            )
         }
-        return DefaultMediaSourceFactory(
+        val factory = DefaultMediaSourceFactory(
             context,
             FfmpegSubtitleExtractorsFactory(),
-        )
-            .setDataSourceFactory(sources)
-            .withFfmpegSubtitles(sources)
-            .createMediaSource(mediaItem)
+        ).setDataSourceFactory(sources)
+        val subtitleFactory = if (useEmbeddedStyles) {
+            factory.withFfmpegSubtitles(sources)
+        } else {
+            factory
+        }
+        return subtitleFactory.createMediaSource(mediaItem)
     }
 }
 
@@ -112,13 +126,14 @@ internal val MediaItem.videoDecoderBackend: DecoderMode
 internal fun MediaItem.withVideoDecoder(
     mode: DecoderMode,
     useFfmpegForSoftware: Boolean,
+    useFfmpegForAuto: Boolean = mediaMetadata.ffmpegExtraction,
 ): MediaItem = copy(
     videoDecoderMode = mode,
     ffmpegExtraction = when (mode) {
         DecoderMode.HW_PLUS -> true
         DecoderMode.FFMPEG -> useFfmpegForSoftware
         DecoderMode.HARDWARE -> false
-        DecoderMode.AUTO -> mediaMetadata.ffmpegExtraction
+        DecoderMode.AUTO -> useFfmpegForAuto
     },
 )
 
@@ -131,5 +146,30 @@ internal fun MediaItem.hasPrimaryParserError(error: Throwable): Boolean {
         null -> false
         is UnrecognizedInputFormatException -> parserError.uri == config.uri
         else -> mediaMetadata.externalAudio.isEmpty() && config.subtitleConfigurations.isEmpty()
+    }
+}
+
+internal fun MediaItem.isMpegProgramStream(context: Context): Boolean =
+    containerMimeType(context) in listOf(
+        "video/mpeg",
+        "video/mp2p",
+    )
+
+// The standard readers preserve embedded TX3G and WebVTT in software mode.
+internal fun MediaItem.requiresStandardReaderForSoftware(context: Context): Boolean =
+    containerMimeType(context) in listOf(
+        "video/mp4",
+        "video/webm",
+    )
+
+private fun MediaItem.containerMimeType(context: Context): String? {
+    val config = localConfiguration ?: return null
+    val extension = config.uri.lastPathSegment?.substringAfterLast('.')?.lowercase()
+    return config.mimeType ?: if (config.uri.scheme == "content") {
+        runCatching { context.contentResolver.getType(config.uri) }.getOrNull()
+    } else if (extension == "vob") {
+        "video/mpeg"
+    } else {
+        MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
     }
 }
