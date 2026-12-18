@@ -72,6 +72,8 @@ fun BoxScope.MoreOptionsView(
     onHdrEnabledChange: ((Boolean) -> Unit)? = null,
     autoPip: Boolean = false,
     onAutoPipChange: ((Boolean) -> Unit)? = null,
+    dolbyVisionConversion: Boolean? = null,
+    onDolbyVisionConversionChange: (Boolean) -> Unit = {},
 ) {
     val buttonsFocusRequester = remember { FocusRequester() }
     val infoFocusRequester = remember { FocusRequester() }
@@ -140,6 +142,8 @@ fun BoxScope.MoreOptionsView(
                         onHdrEnabledChange = onHdrEnabledChange,
                         autoPip = autoPip,
                         onAutoPipChange = onAutoPipChange,
+                        dolbyVisionConversion = dolbyVisionConversion,
+                        onDolbyVisionConversionChange = onDolbyVisionConversionChange,
                     )
                 }
             }
@@ -161,6 +165,8 @@ private fun MoreOptionsButtons(
     onHdrEnabledChange: ((Boolean) -> Unit)?,
     autoPip: Boolean,
     onAutoPipChange: ((Boolean) -> Unit)?,
+    dolbyVisionConversion: Boolean?,
+    onDolbyVisionConversionChange: (Boolean) -> Unit,
 ) {
     val trackOptions = PlayerTopAction.entries.drop(inlineActionCount)
     val minColumnWidth = 72.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -234,6 +240,19 @@ private fun MoreOptionsButtons(
                         checked = autoPip,
                         enabled = true,
                         onCheckedChange = onAutoPipChange,
+                    )
+                }
+            }
+            if (dolbyVisionConversion != null) {
+                item(
+                    key = R.string.dolby_vision_to_hdr10_plus,
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    MoreOptionSwitch(
+                        label = stringResource(R.string.dolby_vision_to_hdr10_plus),
+                        checked = dolbyVisionConversion,
+                        enabled = !hdrSwitchInProgress,
+                        onCheckedChange = onDolbyVisionConversionChange,
                     )
                 }
             }

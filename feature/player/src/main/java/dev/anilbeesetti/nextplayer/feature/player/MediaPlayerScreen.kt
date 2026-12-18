@@ -1,5 +1,6 @@
 package dev.anilbeesetti.nextplayer.feature.player
 
+import android.view.Display.HdrCapabilities
 import dev.anilbeesetti.nextplayer.feature.player.ui.PlayerStatusOverlay
 import dev.anilbeesetti.nextplayer.feature.player.ui.UpNextOverlay
 
@@ -254,6 +255,8 @@ internal fun MediaPlayerContent(
             } else {
                 null
             },
+            canConvertDolbyVision = HdrCapabilities.HDR_TYPE_HDR10_PLUS in displayHdrTypes &&
+                HdrCapabilities.HDR_TYPE_DOLBY_VISION !in displayHdrTypes,
             isInPictureInPicture = pictureInPictureState?.isInPictureInPictureMode == true,
             isPipSupported = pictureInPictureState?.isPipSupported == true,
             onPictureInPictureClick = {

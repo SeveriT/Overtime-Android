@@ -43,6 +43,8 @@ internal fun BoxScope.OverlayShowView(
     onHdrEnabledChange: ((Boolean) -> Unit)? = null,
     autoPip: Boolean = false,
     onAutoPipChange: ((Boolean) -> Unit)? = null,
+    dolbyVisionConversion: Boolean? = null,
+    onDolbyVisionConversionChange: (Boolean) -> Unit = {},
 ) {
     Box(
         modifier = Modifier
@@ -124,6 +126,8 @@ internal fun BoxScope.OverlayShowView(
         onHdrEnabledChange = onHdrEnabledChange,
         autoPip = autoPip,
         onAutoPipChange = onAutoPipChange,
+        dolbyVisionConversion = dolbyVisionConversion,
+        onDolbyVisionConversionChange = onDolbyVisionConversionChange,
     )
 
     ChaptersView(

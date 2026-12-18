@@ -73,6 +73,7 @@ internal fun MediaPlayerControls(
     isInPictureInPicture: Boolean = false,
     dynamicRangeLabelRes: Int? = null,
     onHdrEnabledChange: ((Boolean) -> Unit)? = null,
+    canConvertDolbyVision: Boolean = false,
 ) {
     val playerPreferences = state.playerPreferences
     val metadataState = rememberMetadataState(player = player)
@@ -262,6 +263,11 @@ internal fun MediaPlayerControls(
                     { enabled -> onAction(PlayerAction.SetAutoPip(enabled)) }
                 } else {
                     null
+                },
+                dolbyVisionConversion = state.decoderServiceState.dolbyVisionConversion
+                    .takeIf { canConvertDolbyVision },
+                onDolbyVisionConversionChange = {
+                    onAction(PlayerAction.SetDolbyVisionConversion(it))
                 },
                 videoContentScale = videoZoomAndContentScaleState.videoContentScale,
                 renamedVideoTitles = state.renamedVideoTitles,
