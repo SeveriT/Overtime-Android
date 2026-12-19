@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.anilbeesetti.nextplayer.feature.iptv.screens.addsource
 
 import androidx.compose.foundation.layout.Arrangement
@@ -12,17 +14,18 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
+import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,6 +40,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
 import dev.anilbeesetti.nextplayer.feature.iptv.model.SourceType
+import dev.anilbeesetti.nextplayer.feature.iptv.screens.ConnectedToggleGroup
+import dev.anilbeesetti.nextplayer.feature.iptv.screens.ToggleOption
 import dev.anilbeesetti.nextplayer.feature.iptv.screens.screenSheet
 
 /** Add or edit a playlist URL or an Xtream Codes login. */
@@ -51,7 +56,10 @@ fun AddSourceScreen(viewModel: AddSourceViewModel, onDone: () -> Unit) {
                     if (state.editing) R.string.iptv_edit_source else R.string.live_tv_add_source,
                 ),
                 navigationIcon = {
-                    IconButton(onClick = onDone) {
+                    IconButton(
+                        onClick = onDone,
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.navigate_up),
@@ -72,24 +80,23 @@ fun AddSourceScreen(viewModel: AddSourceViewModel, onDone: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                listOf(
-                    SourceType.M3U_URL to R.string.iptv_m3u,
-                    SourceType.XTREAM to R.string.iptv_xtream,
-                ).forEachIndexed {
-                        index,
-                        (type, label),
-                    ->
-                    SegmentedButton(
-                        selected = state.type == type,
-                        onClick = { viewModel.update { it.copy(type = type) } },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index,
-                            2,
-                        ),
-                    ) { Text(stringResource(label)) }
-                }
-            }
+            ConnectedToggleGroup(
+                options = listOf(
+                    ToggleOption(
+                        SourceType.M3U_URL,
+                        stringResource(R.string.iptv_m3u),
+                        Icons.AutoMirrored.Rounded.PlaylistPlay,
+                    ),
+                    ToggleOption(
+                        SourceType.XTREAM,
+                        stringResource(R.string.iptv_xtream),
+                        Icons.Rounded.Dns,
+                    ),
+                ),
+                selected = state.type,
+                onSelect = { type -> viewModel.update { it.copy(type = type) } },
+                modifier = Modifier.fillMaxWidth(),
+            )
             OutlinedTextField(
                 value = state.name,
                 onValueChange = { v -> viewModel.update { it.copy(name = v) } },
@@ -183,18 +190,22 @@ fun AddSourceScreen(viewModel: AddSourceViewModel, onDone: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (state.editing) {
-                    TextButton(onClick = {
-                        viewModel.delete(onDone)
-                    }) {
+                    TextButton(
+                        onClick = {
+                            viewModel.delete(onDone)
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
                         Text(
                             stringResource(R.string.delete),
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
                 }
-                if (state.saving) CircularProgressIndicator(Modifier.padding(end = 8.dp))
+                if (state.saving) LoadingIndicator(Modifier.padding(end = 4.dp))
                 Button(
                     onClick = { viewModel.save(onDone) },
+                    shapes = ButtonDefaults.shapes(),
                     enabled =
                         state.canSave && !state.saving,
                 ) {

@@ -6,9 +6,11 @@ import kotlinx.serialization.Serializable
 data class ApplicationPreferences(
     val sortBy: Sort.By = Sort.By.TITLE,
     val sortOrder: Sort.Order = Sort.Order.ASCENDING,
+    // Unused since Overtime went dark only; kept so older settings backups still import.
     val themeConfig: ThemeConfig = ThemeConfig.ON,
     val useHighContrastDarkTheme: Boolean = false,
     val useDynamicColors: Boolean = false,
+    val colorTheme: ColorTheme = ColorTheme.TEAL,
     val markLastPlayedMedia: Boolean = true,
     val isHistoryPaused: Boolean = false,
     val includeNetworkWatchHistory: Boolean = true,

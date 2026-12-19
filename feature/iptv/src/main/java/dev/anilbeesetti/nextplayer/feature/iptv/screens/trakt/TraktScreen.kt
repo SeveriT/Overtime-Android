@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.anilbeesetti.nextplayer.feature.iptv.screens.trakt
 
 import androidx.compose.foundation.clickable
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -16,18 +19,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Sensors
+import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,6 +56,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
+import dev.anilbeesetti.nextplayer.core.ui.components.PreferenceItem
+import dev.anilbeesetti.nextplayer.core.ui.components.PreferenceSwitch
 import dev.anilbeesetti.nextplayer.feature.iptv.screens.screenSheet
 
 /**
@@ -65,7 +74,10 @@ fun TraktScreen(viewModel: TraktViewModel, onNavigateUp: () -> Unit) {
             NextTopAppBar(
                 title = stringResource(R.string.trakt),
                 navigationIcon = {
-                    IconButton(onClick = onNavigateUp) {
+                    IconButton(
+                        onClick = onNavigateUp,
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.navigate_up),
@@ -89,41 +101,70 @@ fun TraktScreen(viewModel: TraktViewModel, onNavigateUp: () -> Unit) {
             if (config.signedIn) {
                 item {
                     SectionTitle(stringResource(R.string.trakt_account))
-                    Text(
-                        if (config.username.isNotBlank()) {
-                            stringResource(R.string.trakt_signed_in_as, config.username)
+                    // Next Player's settings rows: one segmented group per section.
+                    PreferenceItem(
+                        title = if (config.username.isNotBlank()) {
+                            stringResource(
+                                R.string.trakt_signed_in_as,
+                                config.username,
+                            )
                         } else {
                             stringResource(R.string.trakt_signed_in)
                         },
-                        style = MaterialTheme.typography.bodyLarge,
+                        icon = Icons.Rounded.AccountCircle,
+                        enabled = true,
+                        isFirstItem = true,
+                        isLastItem = true,
+                        onClick = {},
+                        trailingContent = {
+                            OutlinedButton(
+                                onClick = viewModel::signOut,
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Text(stringResource(R.string.trakt_sign_out))
+                            }
+                        },
                     )
-                    Spacer(Modifier.size(8.dp))
-                    OutlinedButton(onClick = viewModel::signOut) {
-                        Text(stringResource(R.string.trakt_sign_out))
-                    }
                 }
                 item {
                     SectionTitle(
                         stringResource(R.string.trakt_while_watching),
                         Modifier.padding(top = 16.dp),
                     )
-                    SwitchRow(
-                        title = stringResource(R.string.trakt_scrobble),
-                        description = stringResource(R.string.trakt_scrobble_info),
-                        checked = config.scrobble,
-                        onChange = viewModel::setScrobble,
-                    )
-                    SwitchRow(
-                        title = stringResource(R.string.trakt_mark_watched),
-                        description = stringResource(R.string.trakt_mark_watched_info),
-                        checked = config.markWatched,
-                        onChange = viewModel::setMarkWatched,
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        PreferenceSwitch(
+                            title = stringResource(R.string.trakt_scrobble),
+                            description = stringResource(R.string.trakt_scrobble_info),
+                            icon = Icons.Rounded.Sensors,
+                            isChecked = config.scrobble,
+                            onClick = { viewModel.setScrobble(!config.scrobble) },
+                            isFirstItem = true,
+                        )
+                        PreferenceSwitch(
+                            title = stringResource(R.string.trakt_mark_watched),
+                            description = stringResource(R.string.trakt_mark_watched_info),
+                            icon = Icons.Rounded.TaskAlt,
+                            isChecked = config.markWatched,
+                            onClick = { viewModel.setMarkWatched(!config.markWatched) },
+                            isLastItem = true,
+                        )
+                    }
                 }
             } else {
-                item { AppKeys(viewModel, state) }
+                item {
+                    AppKeys(
+                        viewModel,
+                        state,
+                    )
+                }
                 if (config.hasApp) {
-                    item { SignIn(viewModel, state, onOpen = { uriHandler.openUri(it) }) }
+                    item {
+                        SignIn(
+                            viewModel,
+                            state,
+                            onOpen = { uriHandler.openUri(it) },
+                        )
+                    }
                 }
             }
             state.error?.let { error ->
@@ -151,7 +192,10 @@ private fun AppKeys(viewModel: TraktViewModel, state: TraktUiState) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        TextButton(onClick = { uriHandler.openUri(APPS_URL) }) {
+        TextButton(
+            onClick = { uriHandler.openUri(APPS_URL) },
+            shapes = ButtonDefaults.shapes(),
+        ) {
             Icon(
                 Icons.AutoMirrored.Rounded.OpenInNew,
                 contentDescription = null,
@@ -185,6 +229,7 @@ private fun AppKeys(viewModel: TraktViewModel, state: TraktUiState) {
                 )
             },
             enabled = changed && clientId.isNotBlank(),
+            shapes = ButtonDefaults.shapes(),
         ) {
             Text(stringResource(R.string.trakt_save_keys))
         }
@@ -204,13 +249,19 @@ private fun SignIn(viewModel: TraktViewModel, state: TraktUiState, onOpen: (Stri
             Button(
                 onClick = viewModel::startSignIn,
                 enabled = !state.working,
+                shapes = ButtonDefaults.shapes(),
+                contentPadding = ButtonDefaults.MediumContentPadding,
+                modifier = Modifier.heightIn(min = ButtonDefaults.MediumContainerHeight),
             ) {
-                Text(stringResource(R.string.trakt_sign_in))
+                Text(
+                    stringResource(R.string.trakt_sign_in),
+                    style = MaterialTheme.typography.titleMedium,
+                )
             }
             return@Column
         }
         Card(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             ),
@@ -221,7 +272,10 @@ private fun SignIn(viewModel: TraktViewModel, state: TraktUiState, onOpen: (Stri
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    stringResource(R.string.trakt_enter_code, code.verificationUrl),
+                    stringResource(
+                        R.string.trakt_enter_code,
+                        code.verificationUrl,
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -245,17 +299,17 @@ private fun SignIn(viewModel: TraktViewModel, state: TraktUiState, onOpen: (Stri
                         modifier = Modifier.size(20.dp),
                     )
                 }
-                Button(onClick = {
-                    clipboard.setText(AnnotatedString(code.userCode))
-                    onOpen(code.verificationUrl)
-                }) {
+                Button(
+                    onClick = {
+                        clipboard.setText(AnnotatedString(code.userCode))
+                        onOpen(code.verificationUrl)
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(R.string.trakt_open_activate))
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(
-                        Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
-                    )
+                    LoadingIndicator(Modifier.size(24.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(
                         stringResource(R.string.trakt_waiting),
@@ -263,38 +317,14 @@ private fun SignIn(viewModel: TraktViewModel, state: TraktUiState, onOpen: (Stri
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                TextButton(onClick = viewModel::cancelSignIn) {
+                TextButton(
+                    onClick = viewModel::cancelSignIn,
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(R.string.cancel))
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SwitchRow(
-    title: String,
-    description: String,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(
-                description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Spacer(Modifier.width(12.dp))
-        Switch(
-            checked = checked,
-            onCheckedChange = onChange,
-        )
     }
 }
 

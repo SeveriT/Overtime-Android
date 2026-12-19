@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.anilbeesetti.nextplayer.feature.playlist.screens.detail
 
 import androidx.activity.compose.BackHandler
@@ -21,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -29,6 +30,7 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -215,11 +217,10 @@ internal fun PlaylistDetailScreenContent(
                         } else {
                             if (playlist?.type != null && playlist.type != PlaylistType.LOCAL) {
                                 if (state.isRefreshing) {
-                                    CircularProgressIndicator(
+                                    LoadingIndicator(
                                         modifier = Modifier
                                             .padding(12.dp)
                                             .size(24.dp),
-                                        strokeWidth = 2.dp,
                                     )
                                 } else {
                                     IconButton(
@@ -307,7 +308,7 @@ internal fun PlaylistDetailScreenContent(
                     modifier = containerModifier,
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator()
+                    LoadingIndicator()
                 }
 
             is DataState.Error -> PlaylistUnavailable(modifier = containerModifier)

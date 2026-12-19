@@ -16,9 +16,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +36,8 @@ import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.CancelButton
 import dev.anilbeesetti.nextplayer.core.ui.components.DoneButton
 import dev.anilbeesetti.nextplayer.core.ui.components.MediaLayoutAndSortSettings
+import dev.anilbeesetti.nextplayer.core.ui.components.NextConnectedButton
+import dev.anilbeesetti.nextplayer.core.ui.components.NextConnectedButtonRow
 import dev.anilbeesetti.nextplayer.core.ui.components.NextDialog
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 import dev.anilbeesetti.nextplayer.feature.videopicker.extensions.name
@@ -64,21 +63,15 @@ fun QuickSettingsDialog(
                 modifier = Modifier.verticalScroll(state = rememberScrollState()),
             ) {
                 DialogSectionTitle(text = stringResource(R.string.media_view_mode))
-                SingleChoiceSegmentedButtonRow(
+                NextConnectedButtonRow(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     MediaViewMode.entries.forEachIndexed { index, viewMode ->
-                        SegmentedButton(
+                        NextConnectedButton(
                             selected = preferences.mediaViewMode == viewMode,
                             onClick = { preferences = preferences.copy(mediaViewMode = viewMode) },
-                            shape = SegmentedButtonDefaults.itemShape(
-                                index = index,
-                                count = MediaViewMode.entries.size,
-                            ),
-                            colors = SegmentedButtonDefaults.colors(
-                                activeContentColor = MaterialTheme.colorScheme.primary,
-                                activeBorderColor = MaterialTheme.colorScheme.primary,
-                            ),
+                            index = index,
+                            count = MediaViewMode.entries.size,
                         ) { Text(text = viewMode.name()) }
                     }
                 }

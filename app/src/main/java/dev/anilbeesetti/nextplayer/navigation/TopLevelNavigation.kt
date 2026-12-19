@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.anilbeesetti.nextplayer.navigation
 
 import android.os.Build
@@ -476,6 +478,8 @@ fun NextNavigationBar(
             }
 
             fabState?.let { fab ->
+                val fabSpring = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+                val fabFade = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
                 FloatingActionButton(
                     onClick = fab.onClick,
                     modifier = Modifier
@@ -496,31 +500,19 @@ fun NextNavigationBar(
                     AnimatedContent(
                         targetState = fab.icon,
                         transitionSpec = {
-                            fadeIn(
-                                animationSpec = tween(
-                                    durationMillis = 250,
-                                    easing = FastOutSlowInEasing,
-                                ),
-                            ) +
-                                scaleIn(
-                                    animationSpec = tween(
-                                        durationMillis = 250,
-                                        easing = FastOutSlowInEasing,
-                                    ),
-                                    initialScale = 0.25f,
-                                ) togetherWith
-                                fadeOut(
-                                    animationSpec = tween(
-                                        durationMillis = 250,
-                                        easing = FastOutSlowInEasing,
-                                    ),
-                                ) +
-                                scaleOut(
-                                    animationSpec = tween(
-                                        durationMillis = 250,
-                                        easing = FastOutSlowInEasing,
-                                    ),
-                                    targetScale = 0.25f,
+                            // M3 Expressive springs: the new icon grows in with a little bounce.
+                            (
+                                fadeIn(animationSpec = fabFade) +
+                                    scaleIn(
+                                        animationSpec = fabSpring,
+                                        initialScale = 0.25f,
+                                    )
+                                ) togetherWith (
+                                fadeOut(animationSpec = fabFade) +
+                                    scaleOut(
+                                        animationSpec = fabSpring,
+                                        targetScale = 0.25f,
+                                    )
                                 )
                         },
                         label = "fab_icon_swap",

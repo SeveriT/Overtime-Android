@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.anilbeesetti.nextplayer.feature.iptv.screens.livetv
 
 import androidx.compose.foundation.ScrollState
@@ -26,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -180,6 +183,7 @@ internal fun GuideGrid(
                         picked = null
                         onPlay(channel)
                     },
+                    shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.padding(top = 8.dp),
                 ) {
                     Icon(

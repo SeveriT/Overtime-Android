@@ -4,7 +4,7 @@ import androidx.compose.runtime.Stable
 import androidx.lifecycle.viewModelScope
 import dev.anilbeesetti.nextplayer.core.data.repository.PreferencesRepository
 import dev.anilbeesetti.nextplayer.core.model.ApplicationPreferences
-import dev.anilbeesetti.nextplayer.core.model.ThemeConfig
+import dev.anilbeesetti.nextplayer.core.model.ColorTheme
 import dev.anilbeesetti.nextplayer.core.ui.base.MviViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -41,42 +41,12 @@ class AppearancePreferencesViewModel(
         when (action) {
             is AppearancePreferencesEvent.NavigateUp -> output.navigateUp()
 
-            is AppearancePreferencesEvent.ShowDialog -> showDialog(action.value)
-
-            is AppearancePreferencesEvent.ToggleDarkTheme -> toggleDarkTheme()
-
-            is AppearancePreferencesEvent.UpdateThemeConfig -> updateThemeConfig(action.themeConfig)
-
             is AppearancePreferencesEvent.ToggleUseDynamicColors -> toggleUseDynamicColors()
 
             is AppearancePreferencesEvent.ToggleUseHighContrastDarkTheme ->
                 toggleUseHighContrastDarkTheme()
-        }
-    }
 
-    private fun showDialog(value: AppearancePreferenceDialog?) {
-        stateInternal.update { it.copy(showDialog = value) }
-    }
-
-    private fun toggleDarkTheme() {
-        viewModelScope.launch {
-            preferencesRepository.updateApplicationPreferences {
-                it.copy(
-                    themeConfig = if (it.themeConfig == ThemeConfig.ON) {
-                        ThemeConfig.OFF
-                    } else {
-                        ThemeConfig.ON
-                    },
-                )
-            }
-        }
-    }
-
-    private fun updateThemeConfig(themeConfig: ThemeConfig) {
-        viewModelScope.launch {
-            preferencesRepository.updateApplicationPreferences {
-                it.copy(themeConfig = themeConfig)
-            }
+            is AppearancePreferencesEvent.UpdateColorTheme -> updateColorTheme(action.colorTheme)
         }
     }
 
@@ -84,6 +54,18 @@ class AppearancePreferencesViewModel(
         viewModelScope.launch {
             preferencesRepository.updateApplicationPreferences {
                 it.copy(useDynamicColors = !it.useDynamicColors)
+            }
+        }
+    }
+
+    /** Picking a colour theme switches dynamic colours off, or the pick would not show. */
+    private fun updateColorTheme(colorTheme: ColorTheme) {
+        viewModelScope.launch {
+            preferencesRepository.updateApplicationPreferences {
+                it.copy(
+                    colorTheme = colorTheme,
+                    useDynamicColors = false,
+                )
             }
         }
     }
@@ -99,20 +81,12 @@ class AppearancePreferencesViewModel(
 
 @Stable
 data class AppearancePreferencesUiState(
-    val showDialog: AppearancePreferenceDialog? = null,
     val preferences: ApplicationPreferences = ApplicationPreferences(),
 )
 
 sealed interface AppearancePreferencesEvent {
     data object NavigateUp : AppearancePreferencesEvent
-
-    data class ShowDialog(val value: AppearancePreferenceDialog?) : AppearancePreferencesEvent
-    data object ToggleDarkTheme : AppearancePreferencesEvent
-    data class UpdateThemeConfig(val themeConfig: ThemeConfig) : AppearancePreferencesEvent
     data object ToggleUseDynamicColors : AppearancePreferencesEvent
     data object ToggleUseHighContrastDarkTheme : AppearancePreferencesEvent
-}
-
-sealed interface AppearancePreferenceDialog {
-    data object Theme : AppearancePreferenceDialog
+    data class UpdateColorTheme(val colorTheme: ColorTheme) : AppearancePreferencesEvent
 }

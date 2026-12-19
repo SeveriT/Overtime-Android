@@ -114,6 +114,8 @@ fun PlayerChannelList(
                 },
                 favorite = channel.id in favorites,
                 selected = index == currentIndex,
+                isFirstItem = index == 0,
+                isLastItem = index == channels.lastIndex,
                 onClick = { onSelect(index) },
                 onToggleFavorite = { repository.toggleFavorite(channel.id) },
             )

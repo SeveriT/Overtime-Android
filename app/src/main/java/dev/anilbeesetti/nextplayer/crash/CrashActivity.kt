@@ -55,6 +55,7 @@ import dev.anilbeesetti.nextplayer.BuildConfig
 import dev.anilbeesetti.nextplayer.MainActivity
 import dev.anilbeesetti.nextplayer.MainActivityUiState
 import dev.anilbeesetti.nextplayer.MainViewModel
+import dev.anilbeesetti.nextplayer.colorTheme
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 import dev.anilbeesetti.nextplayer.core.ui.theme.NextPlayerTheme
@@ -106,9 +107,9 @@ class CrashActivity : ComponentActivity() {
             }
 
             NextPlayerTheme(
-                darkTheme = shouldUseDarkTheme,
                 highContrastDarkTheme = shouldUseHighContrastDarkTheme(state = state),
                 dynamicColor = shouldUseDynamicTheming(state = state),
+                colorTheme = colorTheme(state = state),
             ) {
                 val clipboard = LocalClipboard.current
                 CrashScreen(

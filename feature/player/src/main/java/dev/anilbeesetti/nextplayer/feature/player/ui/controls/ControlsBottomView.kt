@@ -108,7 +108,10 @@ fun ControlsBottomView(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             // Overtime: live channels' bar grows smoothly between position updates.
-            val barProgress = rememberBarProgress(player, progressState)
+            val barProgress = rememberBarProgress(
+                player,
+                progressState,
+            )
             Row(
                 modifier = Modifier
                     .focusProperties { onEnter = { timeButtonFocusRequester.requestFocus() } }
@@ -302,7 +305,7 @@ fun ControlsBottomView(
 private fun ControlsBottomViewPreview() {
     val player = rememberPreviewPlayer()
     val progressState = rememberProgressStateWithTickInterval(player = player)
-    NextPlayerTheme(darkTheme = true) {
+    NextPlayerTheme {
         Surface {
             ControlsBottomView(
                 player = player,

@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.anilbeesetti.nextplayer.feature.iptv.screens.sources
 
 import androidx.compose.foundation.background
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -24,10 +27,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,12 +55,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dev.anilbeesetti.nextplayer.core.ui.R
+import dev.anilbeesetti.nextplayer.core.ui.components.NextSwitch
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 import dev.anilbeesetti.nextplayer.feature.iptv.data.IptvRepository
 import dev.anilbeesetti.nextplayer.feature.iptv.model.IptvSource
 import dev.anilbeesetti.nextplayer.feature.iptv.model.SourceType
 import dev.anilbeesetti.nextplayer.feature.iptv.screens.screenSheet
+import dev.anilbeesetti.nextplayer.feature.iptv.screens.segmentShape
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -126,7 +133,10 @@ fun SourcesScreen(
             NextTopAppBar(
                 title = stringResource(R.string.iptv_sources),
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = onBack,
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.navigate_up),
@@ -161,7 +171,7 @@ fun SourcesScreen(
                 top = 8.dp,
                 bottom = 96.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (shown.isEmpty()) {
                 item {
@@ -172,10 +182,10 @@ fun SourcesScreen(
                     )
                 }
             }
-            items(
+            itemsIndexed(
                 shown,
-                key = { it.source.id },
-            ) { row ->
+                key = { _, row -> row.source.id },
+            ) { index, row ->
                 ReorderableItem(
                     reorderState,
                     key = row.source.id,
@@ -183,7 +193,18 @@ fun SourcesScreen(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
+                            // One M3 Expressive segmented group: round ends, tight middle; a
+                            // dragged row turns fully round while it is held.
+                            .clip(
+                                if (isDragging) {
+                                    RoundedCornerShape(28.dp)
+                                } else {
+                                    segmentShape(
+                                        index,
+                                        shown.size,
+                                    )
+                                },
+                            )
                             .background(
                                 if (isDragging) {
                                     MaterialTheme.colorScheme.surfaceContainerHighest
@@ -226,7 +247,7 @@ fun SourcesScreen(
                             Modifier.size(
                                 40.dp,
                             ).alpha(contentAlpha).clip(
-                                RoundedCornerShape(12.dp),
+                                MaterialShapes.Cookie6Sided.toShape(),
                             ).background(MaterialTheme.colorScheme.secondaryContainer),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -271,7 +292,7 @@ fun SourcesScreen(
                         }
                         // Tapping the row edits the source; the switch turns it on or off.
                         val switchDescription = stringResource(R.string.iptv_source_enabled)
-                        Switch(
+                        NextSwitch(
                             checked = row.source.enabled,
                             onCheckedChange = {
                                 val feedback = if (it) {

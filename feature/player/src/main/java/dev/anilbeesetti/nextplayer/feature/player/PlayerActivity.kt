@@ -263,8 +263,8 @@ class PlayerActivity : ComponentActivity() {
                 val preferences by preferencesRepository.applicationPreferences
                     .collectAsStateWithLifecycle()
                 NextPlayerTheme(
-                    darkTheme = true,
                     dynamicColor = preferences.useDynamicColors,
+                    colorTheme = preferences.colorTheme,
                 ) {
                     MediaPlayerScreen(
                         viewModel = viewModel,

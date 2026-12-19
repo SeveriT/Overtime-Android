@@ -2,8 +2,6 @@ package dev.anilbeesetti.nextplayer.feature.iptv.screens.livetv
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,17 +11,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.automirrored.rounded.ViewList
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.LiveTv
@@ -33,6 +34,8 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.ViewTimeline
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,25 +43,34 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,14 +78,19 @@ import coil3.compose.AsyncImage
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.BindTopLevelFab
 import dev.anilbeesetti.nextplayer.core.ui.components.LocalNavigationBottomPadding
+import dev.anilbeesetti.nextplayer.core.ui.components.NextSegmentedListItem
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
 import dev.anilbeesetti.nextplayer.core.ui.components.TopLevelFabKey
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 import dev.anilbeesetti.nextplayer.feature.iptv.model.Channel
+import dev.anilbeesetti.nextplayer.feature.iptv.screens.FavouriteStar
+import dev.anilbeesetti.nextplayer.feature.iptv.screens.FavouriteToggle
+import dev.anilbeesetti.nextplayer.feature.iptv.screens.ShapedIcon
 import dev.anilbeesetti.nextplayer.feature.iptv.screens.screenSheet
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 /** What the screen hands back to navigation. */
 data class LiveTvActions(
@@ -137,7 +154,10 @@ private fun LiveTvContent(
                 fontWeight = FontWeight.Bold,
                 actions = {
                     if (state.sources.isNotEmpty()) {
-                        IconButton(onClick = viewModel::toggleGuide) {
+                        IconButton(
+                            onClick = viewModel::toggleGuide,
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
                             Icon(
                                 if (state.showGuide) {
                                     Icons.AutoMirrored.Rounded.List
@@ -155,7 +175,10 @@ private fun LiveTvContent(
                         }
                     }
                     if (state.sources.isNotEmpty()) {
-                        IconButton(onClick = actions.openSources) {
+                        IconButton(
+                            onClick = actions.openSources,
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
                             Icon(
                                 Icons.AutoMirrored.Rounded.ViewList,
                                 contentDescription = stringResource(R.string.iptv_sources),
@@ -165,6 +188,7 @@ private fun LiveTvContent(
                     if (state.sources.isNotEmpty()) {
                         IconButton(
                             onClick = { viewModel.refreshAll() },
+                            shapes = IconButtonDefaults.shapes(),
                             enabled = !state.busy,
                         ) {
                             // While playlists or guides update, the button turns into the M3
@@ -183,7 +207,10 @@ private fun LiveTvContent(
                         }
                     }
                     // Always there, as on NextPlayer's other main screens.
-                    IconButton(onClick = actions.openSettings) {
+                    IconButton(
+                        onClick = actions.openSettings,
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
                         Icon(
                             NextIcons.Settings,
                             contentDescription = stringResource(R.string.settings),
@@ -194,10 +221,42 @@ private fun LiveTvContent(
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) { padding ->
-        Box(Modifier.fillMaxSize().screenSheet(padding)) {
+        // Pull down to update every playlist and guide, like the refresh button. Only a pull shows the
+        // indicator: the quiet refresh at launch keeps to the status line.
+        var pulled by remember { mutableStateOf(false) }
+        val busy by rememberUpdatedState(state.busy)
+        LaunchedEffect(
+            pulled,
+            state.busy,
+        ) {
+            if (pulled && !state.busy) {
+                // Give the refresh a moment to start before deciding it is over.
+                delay(800)
+                if (!busy) pulled = false
+            }
+        }
+        val pullState = rememberPullToRefreshState()
+        PullToRefreshBox(
+            isRefreshing = pulled,
+            onRefresh = {
+                if (!state.busy && state.sources.isNotEmpty()) {
+                    pulled = true
+                    viewModel.refreshAll()
+                }
+            },
+            state = pullState,
+            indicator = {
+                PullToRefreshDefaults.LoadingIndicator(
+                    state = pullState,
+                    isRefreshing = pulled,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
+            },
+            modifier = Modifier.fillMaxSize().screenSheet(padding),
+        ) {
             if (state.sources.isEmpty()) {
                 EmptyState(onAdd = actions.addSource)
-                return@Box
+                return@PullToRefreshBox
             }
             Column(Modifier.fillMaxSize()) {
                 // Sources (when there are several), then groups, then search.
@@ -220,7 +279,10 @@ private fun LiveTvContent(
                         ),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconButton(onClick = viewModel::backToGroups) {
+                        IconButton(
+                            onClick = viewModel::backToGroups,
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
                             Icon(
                                 Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription = stringResource(
@@ -372,10 +434,10 @@ private fun LiveTvContent(
                     ),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    items(
+                    itemsIndexed(
                         state.channels,
-                        key = { it.id },
-                    ) { channel ->
+                        key = { _, channel -> channel.id },
+                    ) { index, channel ->
                         val (now, next) = remember(
                             channel.id,
                             state.epg,
@@ -400,6 +462,8 @@ private fun LiveTvContent(
                                 )
                             },
                             favorite = channel.id in state.favorites,
+                            isFirstItem = index == 0,
+                            isLastItem = index == state.channels.lastIndex,
                             onClick = {
                                 actions.play(
                                     channel,
@@ -427,7 +491,9 @@ private fun groupLabel(group: String): String = when (group) {
 /**
  * Every group of the source, as on Windows: All channels, Favourites, then starred groups and the rest,
  * each with its channel count and (for the playlist's own groups) a star to pin it to the top.
+ * Drawn as one M3 Expressive segmented list, like Next Player's own lists.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun GroupList(
     groups: List<GroupEntry>,
@@ -444,76 +510,100 @@ private fun GroupList(
         ),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        items(
+        itemsIndexed(
             groups,
-            key = { it.name },
-        ) { group ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable { onOpen(group.name) }
-                    .padding(
-                        start = 12.dp,
-                        end = 4.dp,
-                        top = 4.dp,
-                        bottom = 4.dp,
+            key = { _, group -> group.name },
+        ) { index, group ->
+            NextSegmentedListItem(
+                isFirstItem = index == 0,
+                isLastItem = index == groups.lastIndex,
+                contentPadding = PaddingValues(
+                    start = 8.dp,
+                    end = 4.dp,
+                    top = 6.dp,
+                    bottom = 6.dp,
+                ),
+                onClick = { onOpen(group.name) },
+                leadingContent = { GroupBadge(group.name) },
+                content = {
+                    Text(
+                        groupLabel(group.name),
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                    .height(48.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    when (group.name) {
-                        GROUP_ALL -> Icons.Rounded.GridView
-                        GROUP_FAVORITES -> Icons.Rounded.Star
-                        else -> Icons.Rounded.LiveTv
-                    },
-                    contentDescription = null,
-                    tint = if (group.name ==
-                        GROUP_FAVORITES
-                    ) {
-                        Color(0xFFFFC107)
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-                Text(
-                    groupLabel(group.name),
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
-                )
-                Text(
-                    group.count.toString(),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (group.name != GROUP_ALL && group.name != GROUP_FAVORITES) {
-                    IconButton(onClick = { onToggleFavorite(group.name) }) {
-                        Icon(
-                            if (group.favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                            contentDescription = stringResource(
-                                if (group.favorite) {
-                                    R.string.live_tv_unstar_group
-                                } else {
-                                    R.string.live_tv_star_group
-                                },
-                            ),
-                            tint = if (group.favorite) {
-                                Color(
-                                    0xFFFFC107,
-                                )
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                },
+                trailingContent = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            group.count.toString(),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (group.name != GROUP_ALL && group.name != GROUP_FAVORITES) {
+                            FavouriteToggle(
+                                favorite = group.favorite,
+                                onToggle = { onToggleFavorite(group.name) },
+                                contentDescription = stringResource(
+                                    if (group.favorite) {
+                                        R.string.live_tv_unstar_group
+                                    } else {
+                                        R.string.live_tv_star_group
+                                    },
+                                ),
+                                filledIcon = Icons.Rounded.Star,
+                                outlinedIcon = Icons.Rounded.StarBorder,
+                            )
+                        } else {
+                            Spacer(Modifier.size(48.dp))
+                        }
                     }
-                } else {
-                    Spacer(Modifier.size(48.dp))
-                }
-            }
+                },
+            )
         }
+    }
+}
+
+/**
+ * The leading badge of a group: All channels and Favourites get M3 Expressive shapes of their own,
+ * the playlist's groups a plain circle.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun GroupBadge(group: String) {
+    val (shape, container, content) = when (group) {
+        GROUP_ALL -> Triple(
+            MaterialShapes.Cookie4Sided.toShape(),
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+
+        GROUP_FAVORITES -> Triple(
+            MaterialShapes.Sunny.toShape(),
+            MaterialTheme.colorScheme.tertiaryContainer,
+            FavouriteStar,
+        )
+
+        else -> Triple(
+            CircleShape,
+            MaterialTheme.colorScheme.secondaryContainer,
+            MaterialTheme.colorScheme.onSecondaryContainer,
+        )
+    }
+    Box(
+        Modifier.size(40.dp).clip(shape).background(container),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            when (group) {
+                GROUP_ALL -> Icons.Rounded.GridView
+                GROUP_FAVORITES -> Icons.Rounded.Star
+                else -> Icons.Rounded.LiveTv
+            },
+            contentDescription = null,
+            tint = content,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
@@ -548,7 +638,11 @@ private fun ChipRow(
     }
 }
 
-/** A channel in a list: also used by the player's channel list, which highlights the one playing. */
+/**
+ * A channel in a list: also used by the player's channel list, which highlights the one playing.
+ * A segment of an M3 Expressive list: pass [isFirstItem] / [isLastItem] for the rounded ends.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ChannelRow(
     channel: Channel,
@@ -559,85 +653,94 @@ internal fun ChannelRow(
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     selected: Boolean = false,
+    isFirstItem: Boolean = false,
+    isLastItem: Boolean = false,
     /** Long-press offers "Hide channel" when set. */
     onHide: (() -> Unit)? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     Box {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(
-                    if (selected) {
-                        MaterialTheme.colorScheme.primaryContainer.copy(
-                            alpha = 0.4f,
-                        )
-                    } else {
-                        Color.Transparent
-                    },
-                )
-                .combinedClickable(
-                    onClick = onClick,
-                    onLongClick = onHide?.let { { menuOpen = true } },
-                )
-                .padding(
-                    horizontal = 8.dp,
-                    vertical = 8.dp,
+        NextSegmentedListItem(
+            selected = selected,
+            isFirstItem = isFirstItem,
+            isLastItem = isLastItem,
+            contentPadding = PaddingValues(
+                start = 8.dp,
+                end = 4.dp,
+                top = 8.dp,
+                bottom = 8.dp,
+            ),
+            colors = ListItemDefaults.segmentedColors(
+                contentColor = if (selected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    ListItemDefaults.segmentedColors().contentColor
+                },
+                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer.copy(
+                    alpha = 0.4f,
                 ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ChannelLogo(
-                url = channel.logo,
-                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                imageModifier = Modifier.fillMaxSize().padding(4.dp),
-            ) {
-                Icon(
-                    Icons.Rounded.LiveTv,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            ),
+            onClick = onClick,
+            onLongClick = onHide?.let { { menuOpen = true } },
+            leadingContent = {
+                ChannelLogo(
+                    url = channel.logo,
+                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                    imageModifier = Modifier.fillMaxSize().padding(4.dp),
+                ) {
+                    Icon(
+                        Icons.Rounded.LiveTv,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            content = {
                 Text(
                     channel.name,
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (selected) MaterialTheme.colorScheme.primary else Color.Unspecified,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    now ?: channel.group,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                progress?.let {
-                    LinearProgressIndicator(
-                        progress = { it },
-                        drawStopIndicator = {},
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(3.dp),
-                    )
-                }
-                next?.let {
+            },
+            supportingContent = {
+                Column {
                     Text(
-                        stringResource(
-                            R.string.live_tv_next,
-                            it,
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
+                        now ?: channel.group,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 2.dp),
                     )
+                    progress?.let {
+                        LinearProgressIndicator(
+                            progress = { it },
+                            strokeCap = StrokeCap.Round,
+                            drawStopIndicator = {},
+                            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(4.dp),
+                        )
+                    }
+                    next?.let {
+                        Text(
+                            stringResource(
+                                R.string.live_tv_next,
+                                it,
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
                 }
-            }
-            IconButton(onClick = onToggleFavorite) {
-                Icon(
-                    if (favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+            },
+            trailingContent = {
+                FavouriteToggle(
+                    favorite = favorite,
+                    onToggle = onToggleFavorite,
                     contentDescription = stringResource(
                         if (favorite) {
                             R.string.live_tv_remove_favourite
@@ -645,16 +748,11 @@ internal fun ChannelRow(
                             R.string.live_tv_add_favourite
                         },
                     ),
-                    tint = if (favorite) {
-                        Color(
-                            0xFFFFC107,
-                        )
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                    filledIcon = Icons.Rounded.Star,
+                    outlinedIcon = Icons.Rounded.StarBorder,
                 )
-            }
-        }
+            },
+        )
         DropdownMenu(
             expanded = menuOpen,
             onDismissRequest = { menuOpen = false },
@@ -676,39 +774,45 @@ internal fun ChannelRow(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun EmptyState(onAdd: () -> Unit) {
     Column(
         Modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.spacedBy(
-            12.dp,
+            16.dp,
             Alignment.CenterVertically,
         ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier.size(
-                72.dp,
-            ).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Rounded.LiveTv,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.size(36.dp),
-            )
-        }
+        ShapedIcon(Icons.Rounded.LiveTv)
         Text(
             stringResource(R.string.live_tv),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmallEmphasized,
         )
         Text(
             stringResource(R.string.live_tv_empty),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
         )
-        TextButton(onClick = onAdd) { Text(stringResource(R.string.live_tv_add_a_source)) }
+        Button(
+            onClick = onAdd,
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.heightIn(min = ButtonDefaults.MediumContainerHeight),
+            contentPadding = ButtonDefaults.MediumContentPadding,
+        ) {
+            Icon(
+                Icons.Rounded.Add,
+                contentDescription = null,
+                modifier = Modifier.size(ButtonDefaults.MediumIconSize),
+            )
+            Spacer(Modifier.size(ButtonDefaults.MediumIconSpacing))
+            Text(
+                stringResource(R.string.live_tv_add_a_source),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
     }
 }
 

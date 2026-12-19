@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.anilbeesetti.nextplayer.feature.player
 
 import android.content.ContentResolver
@@ -8,7 +10,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -194,7 +196,7 @@ internal fun MediaPlayerControls(
         ) {
             val inlineActionCount = inlineTopActionCount(maxWidth)
             if (mediaPresentationState.showBufferingIndicator) {
-                CircularProgressIndicator(
+                LoadingIndicator(
                     Modifier
                         .align(Alignment.Center)
                         .size(72.dp),

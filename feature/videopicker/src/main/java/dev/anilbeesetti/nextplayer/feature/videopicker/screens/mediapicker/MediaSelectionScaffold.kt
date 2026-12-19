@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.anilbeesetti.nextplayer.feature.videopicker.screens.mediapicker
 
 import androidx.activity.compose.BackHandler
@@ -38,7 +40,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -413,12 +415,12 @@ private fun ProgressSection(label: String, fraction: Float?) {
             .fillMaxWidth()
             .clip(shape = CircleShape)
         if (fraction != null) {
-            LinearProgressIndicator(
+            LinearWavyProgressIndicator(
                 progress = { animatedFraction },
                 modifier = barModifier,
             )
         } else {
-            LinearProgressIndicator(modifier = barModifier)
+            LinearWavyProgressIndicator(modifier = barModifier)
         }
     }
 }
@@ -871,7 +873,7 @@ private fun PlaylistTargetDialog(
                     )
                 }
                 if (state.isSaving) {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
             }
         },

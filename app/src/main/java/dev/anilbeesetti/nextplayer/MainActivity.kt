@@ -6,9 +6,6 @@ import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.lifecycle.compose.LifecycleResumeEffect
-import dev.anilbeesetti.nextplayer.feature.iptv.update.AppUpdateHost
-import dev.anilbeesetti.nextplayer.feature.iptv.update.AppUpdater
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
@@ -18,7 +15,6 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -57,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -67,7 +64,7 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import dev.anilbeesetti.nextplayer.core.common.extensions.isTelevision
 import dev.anilbeesetti.nextplayer.core.common.service.system.SystemService
 import dev.anilbeesetti.nextplayer.core.media.services.MediaOperationsService
-import dev.anilbeesetti.nextplayer.core.model.ThemeConfig
+import dev.anilbeesetti.nextplayer.core.model.ColorTheme
 import dev.anilbeesetti.nextplayer.core.ui.components.LocalNavigationBottomPadding
 import dev.anilbeesetti.nextplayer.core.ui.components.LocalTopLevelBottomBarVisibleSetter
 import dev.anilbeesetti.nextplayer.core.ui.components.LocalTopLevelFabSetter
@@ -75,6 +72,8 @@ import dev.anilbeesetti.nextplayer.core.ui.components.TopLevelFabState
 import dev.anilbeesetti.nextplayer.core.ui.components.thenIf
 import dev.anilbeesetti.nextplayer.core.ui.theme.NextPlayerTheme
 import dev.anilbeesetti.nextplayer.feature.iptv.navigation.navigateToTitle
+import dev.anilbeesetti.nextplayer.feature.iptv.update.AppUpdateHost
+import dev.anilbeesetti.nextplayer.feature.iptv.update.AppUpdater
 import dev.anilbeesetti.nextplayer.navigation.NextNavigationBar
 import dev.anilbeesetti.nextplayer.navigation.NextNavigationRail
 import dev.anilbeesetti.nextplayer.navigation.TopLevelDestination
@@ -156,9 +155,9 @@ class MainActivity : FragmentActivity() {
             }
 
             NextPlayerTheme(
-                darkTheme = shouldUseDarkTheme,
                 highContrastDarkTheme = shouldUseHighContrastDarkTheme(state = state),
                 dynamicColor = shouldUseDynamicTheming(state = state),
+                colorTheme = colorTheme(state = state),
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -405,20 +404,9 @@ fun NavigationLayout(
     }
 }
 
-/**
- * Returns `true` if dark theme should be used, as a function of the [state] and the
- * current system context.
- */
-@Composable
-fun shouldUseDarkTheme(state: MainActivityUiState): Boolean = when (state) {
-    MainActivityUiState.Loading -> isSystemInDarkTheme()
-
-    is MainActivityUiState.Success -> when (state.preferences.themeConfig) {
-        ThemeConfig.SYSTEM -> isSystemInDarkTheme()
-        ThemeConfig.OFF -> false
-        ThemeConfig.ON -> true
-    }
-}
+/** Overtime is dark only: there is no light theme to switch to. */
+@Suppress("UNUSED_PARAMETER")
+fun shouldUseDarkTheme(state: MainActivityUiState): Boolean = true
 
 @Composable
 fun shouldUseHighContrastDarkTheme(state: MainActivityUiState): Boolean = when (state) {
@@ -433,4 +421,11 @@ fun shouldUseHighContrastDarkTheme(state: MainActivityUiState): Boolean = when (
 fun shouldUseDynamicTheming(state: MainActivityUiState): Boolean = when (state) {
     MainActivityUiState.Loading -> false
     is MainActivityUiState.Success -> state.preferences.useDynamicColors
+}
+
+/** The colour theme picked in Settings > Appearance (Next Player's teal while loading). */
+@Composable
+fun colorTheme(state: MainActivityUiState): ColorTheme = when (state) {
+    MainActivityUiState.Loading -> ColorTheme.TEAL
+    is MainActivityUiState.Success -> state.preferences.colorTheme
 }

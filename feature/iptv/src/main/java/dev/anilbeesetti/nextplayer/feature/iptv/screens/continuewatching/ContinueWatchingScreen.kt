@@ -1,7 +1,10 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.anilbeesetti.nextplayer.feature.iptv.screens.continuewatching
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -24,22 +26,26 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -64,7 +70,9 @@ import dev.anilbeesetti.nextplayer.feature.iptv.model.LibraryItem
 import dev.anilbeesetti.nextplayer.feature.iptv.model.PlaybackProgress
 import dev.anilbeesetti.nextplayer.feature.iptv.model.WatchEntry
 import dev.anilbeesetti.nextplayer.feature.iptv.model.continueWatching
+import dev.anilbeesetti.nextplayer.feature.iptv.screens.ShapedIcon
 import dev.anilbeesetti.nextplayer.feature.iptv.screens.library.PlayableItem
+import dev.anilbeesetti.nextplayer.feature.iptv.screens.pressScale
 import dev.anilbeesetti.nextplayer.feature.iptv.screens.screenSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -148,7 +156,10 @@ fun ContinueWatchingScreen(
                 title = stringResource(R.string.continue_watching),
                 fontWeight = FontWeight.Bold,
                 actions = {
-                    IconButton(onClick = onSettings) {
+                    IconButton(
+                        onClick = onSettings,
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
                         Icon(
                             NextIcons.Settings,
                             contentDescription = stringResource(R.string.settings),
@@ -165,7 +176,7 @@ fun ContinueWatchingScreen(
                 Modifier.fillMaxSize().screenSheet(padding),
                 contentAlignment = Alignment.Center,
             ) {
-                CircularProgressIndicator()
+                LoadingIndicator()
             }
 
             list.isEmpty() -> Column(
@@ -173,18 +184,13 @@ fun ContinueWatchingScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(
-                    NextIcons.ContinueWatching,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(48.dp),
-                )
+                ShapedIcon(NextIcons.ContinueWatching)
                 Text(
                     stringResource(R.string.continue_watching_empty),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 16.dp),
+                    modifier = Modifier.padding(top = 24.dp),
                 )
             }
 
@@ -233,15 +239,26 @@ private fun ContinueCard(
     modifier: Modifier = Modifier,
 ) {
     val entry = item.entry
+    val interaction = remember { MutableInteractionSource() }
     Column(
-        modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick),
+        modifier
+            .pressScale(
+                interaction,
+                pressed = 0.97f,
+            )
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(
+                interactionSource = interaction,
+                indication = ripple(),
+                onClick = onClick,
+            ),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(
                 16f / 9f,
             ).clip(
-                RoundedCornerShape(16.dp),
+                RoundedCornerShape(20.dp),
             ).background(MaterialTheme.colorScheme.surfaceContainerHigh),
             contentAlignment = Alignment.Center,
         ) {
@@ -268,7 +285,8 @@ private fun ContinueCard(
                 ),
             )
             Box(
-                Modifier.size(48.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)),
+                Modifier.size(56.dp).clip(MaterialShapes.Cookie9Sided.toShape())
+                    .background(Color.Black.copy(alpha = 0.55f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -301,18 +319,18 @@ private fun ContinueCard(
                 }
             }
             if (item.kind == ContinueKind.RESUME && item.progress > 0f) {
-                LinearProgressIndicator(
+                // M3 Expressive wavy bar: the watched part waves, the rest stays flat.
+                LinearWavyProgressIndicator(
                     progress = { item.progress },
-                    strokeCap = StrokeCap.Round,
-                    gapSize = 0.dp,
-                    drawStopIndicator = {},
+                    color = Color.White,
                     trackColor = Color.White.copy(alpha = 0.3f),
+                    stopSize = 0.dp,
                     modifier = Modifier.align(
                         Alignment.BottomCenter,
                     ).fillMaxWidth().padding(
                         horizontal = 12.dp,
-                        vertical = 10.dp,
-                    ).height(4.dp),
+                        vertical = 6.dp,
+                    ),
                 )
             }
         }

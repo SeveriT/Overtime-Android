@@ -1,6 +1,9 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.anilbeesetti.nextplayer.core.ui.components
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -13,6 +16,7 @@ fun DoneButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Bool
     TextButton(
         enabled = enabled,
         onClick = onClick,
+        shapes = ButtonDefaults.shapes(),
         modifier = modifier.tvFocusRing(shape = RoundedCornerShape(percent = 50)),
     ) { Text(text = stringResource(R.string.done)) }
 }
@@ -22,6 +26,7 @@ fun CancelButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Bo
     TextButton(
         enabled = enabled,
         onClick = onClick,
+        shapes = ButtonDefaults.shapes(),
         modifier = modifier.tvFocusRing(shape = RoundedCornerShape(percent = 50)),
     ) { Text(text = stringResource(R.string.cancel)) }
 }

@@ -14,9 +14,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -90,19 +87,13 @@ fun MediaLayoutAndSortSettings(
     dateLabel: Int = R.string.date,
 ) {
     SectionTitle(text = stringResource(R.string.media_layout))
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+    NextConnectedButtonRow(modifier = Modifier.fillMaxWidth()) {
         MediaLayoutMode.entries.forEachIndexed { index, mode ->
-            SegmentedButton(
+            NextConnectedButton(
                 selected = layoutMode == mode,
                 onClick = { onLayoutModeChange(mode) },
-                shape = SegmentedButtonDefaults.itemShape(
-                    index = index,
-                    MediaLayoutMode.entries.size,
-                ),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContentColor = MaterialTheme.colorScheme.primary,
-                    activeBorderColor = MaterialTheme.colorScheme.primary,
-                ),
+                index = index,
+                count = MediaLayoutMode.entries.size,
             ) {
                 Text(
                     text = stringResource(
@@ -139,19 +130,13 @@ fun MediaLayoutAndSortSettings(
         }
     }
     Spacer(modifier = Modifier.height(8.dp))
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+    NextConnectedButtonRow(modifier = Modifier.fillMaxWidth()) {
         Sort.Order.entries.forEachIndexed { index, order ->
-            SegmentedButton(
+            NextConnectedButton(
                 selected = sort.order == order,
                 onClick = { onSortChange(sort.copy(order = order)) },
-                shape = SegmentedButtonDefaults.itemShape(
-                    index = index,
-                    Sort.Order.entries.size,
-                ),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContentColor = MaterialTheme.colorScheme.primary,
-                    activeBorderColor = MaterialTheme.colorScheme.primary,
-                ),
+                index = index,
+                count = Sort.Order.entries.size,
                 icon = {
                     Icon(
                         imageVector = if (order == Sort.Order.ASCENDING) {

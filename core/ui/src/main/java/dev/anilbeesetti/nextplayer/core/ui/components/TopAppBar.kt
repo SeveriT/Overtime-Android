@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.anilbeesetti.nextplayer.core.ui.components
 
 import androidx.compose.foundation.layout.PaddingValues
@@ -53,6 +55,8 @@ fun NextTopAppBar(
                 text = title,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                // Overtime: M3 Expressive emphasized title on every screen.
+                style = MaterialTheme.typography.titleLargeEmphasized,
                 fontWeight = fontWeight,
             )
         },

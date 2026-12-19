@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.anilbeesetti.nextplayer.settings.screens.medialibrary
 
 import androidx.compose.foundation.layout.Arrangement
@@ -7,12 +9,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -82,7 +84,7 @@ private fun FolderPreferencesScreenContent(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues = innerPadding),
-                ) { CircularProgressIndicator(modifier = Modifier.align(Alignment.Center)) }
+                ) { LoadingIndicator(modifier = Modifier.align(Alignment.Center)) }
             }
 
             is DataState.Success -> {

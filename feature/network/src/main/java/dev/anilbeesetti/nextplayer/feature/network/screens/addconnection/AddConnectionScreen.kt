@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.anilbeesetti.nextplayer.feature.network.screens.addconnection
 
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -12,21 +14,19 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,6 +51,8 @@ import dev.anilbeesetti.nextplayer.core.model.NetworkAuthentication
 import dev.anilbeesetti.nextplayer.core.model.NetworkConnection
 import dev.anilbeesetti.nextplayer.core.model.NetworkProtocol
 import dev.anilbeesetti.nextplayer.core.ui.R
+import dev.anilbeesetti.nextplayer.core.ui.components.NextConnectedButton
+import dev.anilbeesetti.nextplayer.core.ui.components.NextConnectedButtonRow
 import dev.anilbeesetti.nextplayer.core.ui.components.NextDialog
 import dev.anilbeesetti.nextplayer.core.ui.components.NextOutlinedTextField
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
@@ -253,14 +255,14 @@ internal fun AddConnectionScreenContent(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            NextConnectedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 val protocols = listOf(
                     NetworkProtocol.SMB,
                     NetworkProtocol.FTP,
                     NetworkProtocol.WEBDAV,
                 )
                 protocols.forEachIndexed { index, entry ->
-                    SegmentedButton(
+                    NextConnectedButton(
                         selected = if (entry == NetworkProtocol.FTP) {
                             protocol == NetworkProtocol.FTP || protocol == NetworkProtocol.SFTP
                         } else {
@@ -288,16 +290,9 @@ internal fun AddConnectionScreenContent(
                                 protocol = entry
                             }
                         },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            protocols.size,
-                        ),
-                        modifier = Modifier.tvFocusRing(
-                            shape = SegmentedButtonDefaults.itemShape(
-                                index = index,
-                                protocols.size,
-                            ),
-                        ),
+                        index = index,
+                        count = protocols.size,
+                        modifier = Modifier.tvFocusRing(shape = CircleShape),
                     ) {
                         Text(
                             text = if (entry == NetworkProtocol.FTP) {
@@ -439,14 +434,10 @@ internal fun AddConnectionScreenContent(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                NextConnectedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     val methods = NetworkAuthentication.entries
                     methods.forEachIndexed { index, method ->
-                        val shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            methods.size,
-                        )
-                        SegmentedButton(
+                        NextConnectedButton(
                             selected = authentication == method,
                             enabled = !isTesting,
                             onClick = {
@@ -466,8 +457,9 @@ internal fun AddConnectionScreenContent(
                                     }
                                 }
                             },
-                            shape = shape,
-                            modifier = Modifier.tvFocusRing(shape = shape),
+                            index = index,
+                            count = methods.size,
+                            modifier = Modifier.tvFocusRing(shape = CircleShape),
                         ) {
                             Text(
                                 text = stringResource(
@@ -629,9 +621,8 @@ internal fun AddConnectionScreenContent(
                     .tvFocusRing(shape = MaterialTheme.shapes.large),
             ) {
                 if (isTesting) {
-                    CircularProgressIndicator(
+                    LoadingIndicator(
                         modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
                     Spacer(Modifier.size(8.dp))

@@ -2,9 +2,10 @@ package dev.anilbeesetti.nextplayer.settings.screens.appearance
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,21 +22,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.anilbeesetti.nextplayer.core.model.ThemeConfig
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.ListSectionTitle
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
 import dev.anilbeesetti.nextplayer.core.ui.components.PreferenceSwitch
-import dev.anilbeesetti.nextplayer.core.ui.components.PreferenceSwitchWithDivider
-import dev.anilbeesetti.nextplayer.core.ui.components.RadioTextButton
 import dev.anilbeesetti.nextplayer.core.ui.components.rememberTvListFocusRequester
 import dev.anilbeesetti.nextplayer.core.ui.components.tvFocusDown
 import dev.anilbeesetti.nextplayer.core.ui.components.tvListFocus
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 import dev.anilbeesetti.nextplayer.core.ui.theme.NextPlayerTheme
 import dev.anilbeesetti.nextplayer.core.ui.theme.supportsDynamicTheming
-import dev.anilbeesetti.nextplayer.settings.composables.OptionsDialog
-import dev.anilbeesetti.nextplayer.settings.extensions.name
 
 @Composable
 fun AppearancePreferencesScreen(viewModel: AppearancePreferencesViewModel) {
@@ -90,21 +86,6 @@ private fun AppearancePreferencesScreenContent(
             Column(
                 verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             ) {
-                PreferenceSwitchWithDivider(
-                    title = stringResource(id = R.string.dark_theme),
-                    description = state.preferences.themeConfig.name(),
-                    isChecked = state.preferences.themeConfig == ThemeConfig.ON,
-                    onChecked = { onAction(AppearancePreferencesEvent.ToggleDarkTheme) },
-                    icon = NextIcons.DarkMode,
-                    onClick = {
-                        onAction(
-                            AppearancePreferencesEvent.ShowDialog(
-                                value = AppearancePreferenceDialog.Theme,
-                            ),
-                        )
-                    },
-                    isFirstItem = true,
-                )
                 PreferenceSwitch(
                     title = stringResource(R.string.high_contrast_dark_theme),
                     description = stringResource(R.string.high_contrast_dark_theme_desc),
@@ -113,6 +94,8 @@ private fun AppearancePreferencesScreenContent(
                     onClick = {
                         onAction(AppearancePreferencesEvent.ToggleUseHighContrastDarkTheme)
                     },
+                    // Overtime is dark only, so the Dark theme row is gone and this one comes first.
+                    isFirstItem = true,
                     isLastItem = !supportsDynamicTheming(),
                 )
                 if (supportsDynamicTheming()) {
@@ -126,34 +109,13 @@ private fun AppearancePreferencesScreenContent(
                     )
                 }
             }
-        }
-
-        state.showDialog?.let { showDialog ->
-            when (showDialog) {
-                AppearancePreferenceDialog.Theme -> {
-                    OptionsDialog(
-                        text = stringResource(id = R.string.dark_theme),
-                        onDismissClick = {
-                            onAction(AppearancePreferencesEvent.ShowDialog(value = null))
-                        },
-                    ) {
-                        items(ThemeConfig.entries.toTypedArray()) {
-                            RadioTextButton(
-                                text = it.name(),
-                                selected = (it == state.preferences.themeConfig),
-                                onClick = {
-                                    onAction(
-                                        AppearancePreferencesEvent.UpdateThemeConfig(
-                                            themeConfig = it,
-                                        ),
-                                    )
-                                    onAction(AppearancePreferencesEvent.ShowDialog(value = null))
-                                },
-                            )
-                        }
-                    }
-                }
-            }
+            ListSectionTitle(text = stringResource(id = R.string.color_theme))
+            ColorThemePicker(
+                selected = state.preferences.colorTheme,
+                dynamicColors = supportsDynamicTheming() && state.preferences.useDynamicColors,
+                onSelect = { onAction(AppearancePreferencesEvent.UpdateColorTheme(it)) },
+            )
+            Spacer(Modifier.height(16.dp))
         }
     }
 }

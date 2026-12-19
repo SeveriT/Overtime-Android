@@ -1,3 +1,5 @@
+@file:kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package dev.anilbeesetti.nextplayer.feature.iptv.screens.hidden
 
 import androidx.compose.foundation.background
@@ -14,18 +16,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.anilbeesetti.nextplayer.core.ui.R
+import dev.anilbeesetti.nextplayer.core.ui.components.NextSegmentedListItem
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
 import dev.anilbeesetti.nextplayer.feature.iptv.data.IptvRepository
 import dev.anilbeesetti.nextplayer.feature.iptv.screens.livetv.ChannelLogo
@@ -67,7 +73,10 @@ fun HiddenChannelsScreen(onNavigateUp: () -> Unit) {
             NextTopAppBar(
                 title = stringResource(R.string.live_tv),
                 navigationIcon = {
-                    IconButton(onClick = onNavigateUp) {
+                    IconButton(
+                        onClick = onNavigateUp,
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.navigate_up),
@@ -86,7 +95,7 @@ fun HiddenChannelsScreen(onNavigateUp: () -> Unit) {
                 top = 16.dp,
                 bottom = 16.dp + padding.calculateBottomPadding(),
             ),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             item {
                 SectionTitle(stringResource(R.string.guide_refresh))
@@ -105,7 +114,10 @@ fun HiddenChannelsScreen(onNavigateUp: () -> Unit) {
                                     if (hours == 0) {
                                         stringResource(R.string.guide_refresh_every_start)
                                     } else {
-                                        stringResource(R.string.guide_refresh_hours, hours)
+                                        stringResource(
+                                            R.string.guide_refresh_hours,
+                                            hours,
+                                        )
                                     },
                                 )
                             },
@@ -118,11 +130,17 @@ fun HiddenChannelsScreen(onNavigateUp: () -> Unit) {
                     stringResource(R.string.guide_refresh_info),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(
+                        horizontal = 8.dp,
+                        vertical = 4.dp,
+                    ),
                 )
             }
             item {
-                SectionTitle(stringResource(R.string.hidden_channels), Modifier.padding(top = 16.dp))
+                SectionTitle(
+                    stringResource(R.string.hidden_channels),
+                    Modifier.padding(top = 16.dp),
+                )
             }
             item {
                 Text(
@@ -141,69 +159,81 @@ fun HiddenChannelsScreen(onNavigateUp: () -> Unit) {
                     ),
                 )
             }
-            items(
+            itemsIndexed(
                 channels,
-                key = { it.id },
-            ) { channel ->
-                Row(
-                    Modifier.fillMaxWidth().padding(
-                        horizontal = 8.dp,
-                        vertical = 6.dp,
+                key = { _, channel -> channel.id },
+            ) { index, channel ->
+                val where = listOfNotNull(
+                    channel.group.takeIf { it.isNotBlank() },
+                    sources.firstOrNull { it.id == channel.sourceId }?.name?.takeIf {
+                        sources.size >
+                            1
+                    },
+                ).joinToString(" \u00B7 ")
+                NextSegmentedListItem(
+                    isFirstItem = index == 0,
+                    isLastItem = index == channels.lastIndex,
+                    contentPadding = PaddingValues(
+                        start = 8.dp,
+                        end = 8.dp,
+                        top = 8.dp,
+                        bottom = 8.dp,
                     ),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    ChannelLogo(
-                        url = channel.logo,
-                        modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                        imageModifier = Modifier.fillMaxSize().padding(4.dp),
-                    ) {
-                        Icon(
-                            Icons.Rounded.LiveTv,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
+                    onClick = {},
+                    leadingContent = {
+                        ChannelLogo(
+                            url = channel.logo,
+                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                            imageModifier = Modifier.fillMaxSize().padding(4.dp),
+                        ) {
+                            Icon(
+                                Icons.Rounded.LiveTv,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    },
+                    content = {
                         Text(
                             channel.name,
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        val where = listOfNotNull(
-                            channel.group.takeIf { it.isNotBlank() },
-                            sources.firstOrNull { it.id == channel.sourceId }?.name?.takeIf {
-                                sources.size >
-                                    1
-                            },
-                        ).joinToString(" \u00B7 ")
-                        if (where.isNotEmpty()) {
+                    },
+                    supportingContent = if (where.isNotEmpty()) {
+                        {
                             Text(
                                 where,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                    }
-                    TextButton(onClick = {
-                        repository.setHidden(
-                            channel.id,
-                            false,
-                        )
-                    }) {
-                        Icon(
-                            Icons.Rounded.Visibility,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.live_tv_show_channel))
-                    }
-                }
+                    } else {
+                        null
+                    },
+                    trailingContent = {
+                        FilledTonalButton(
+                            onClick = {
+                                repository.setHidden(
+                                    channel.id,
+                                    false,
+                                )
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                Icons.Rounded.Visibility,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(stringResource(R.string.live_tv_show_channel))
+                        }
+                    },
+                )
             }
         }
     }
@@ -215,6 +245,9 @@ private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
         text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        modifier = modifier.padding(
+            horizontal = 8.dp,
+            vertical = 4.dp,
+        ),
     )
 }

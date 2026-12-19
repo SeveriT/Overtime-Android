@@ -51,7 +51,7 @@ fun ControlsMiddleView(modifier: Modifier = Modifier, player: Player?) {
 @Preview
 @Composable
 private fun ControlsMiddleViewPreview() {
-    NextPlayerTheme(darkTheme = true) {
+    NextPlayerTheme {
         Surface {
             ControlsMiddleView(
                 player = rememberPreviewPlayer(),

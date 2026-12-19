@@ -237,7 +237,7 @@ private val FixedContentWidth = 40.dp + 16.dp + 16.dp + 48.dp + 48.dp
 @Preview
 @Composable
 private fun ControlsTopViewPreview() {
-    NextPlayerTheme(darkTheme = true) {
+    NextPlayerTheme {
         Surface {
             BoxWithConstraints {
                 ControlsTopView(

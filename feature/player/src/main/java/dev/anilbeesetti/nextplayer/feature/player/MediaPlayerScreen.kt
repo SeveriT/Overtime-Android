@@ -1,9 +1,6 @@
 package dev.anilbeesetti.nextplayer.feature.player
 
 import android.view.Display.HdrCapabilities
-import dev.anilbeesetti.nextplayer.feature.player.ui.PlayerStatusOverlay
-import dev.anilbeesetti.nextplayer.feature.player.ui.UpNextOverlay
-
 import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
@@ -47,8 +44,10 @@ import dev.anilbeesetti.nextplayer.feature.player.state.rememberVolumeAndBrightn
 import dev.anilbeesetti.nextplayer.feature.player.state.rememberVolumeState
 import dev.anilbeesetti.nextplayer.feature.player.ui.PlayerErrorDialogs
 import dev.anilbeesetti.nextplayer.feature.player.ui.PlayerGestures
+import dev.anilbeesetti.nextplayer.feature.player.ui.PlayerStatusOverlay
 import dev.anilbeesetti.nextplayer.feature.player.ui.PlayerVerticalGestureIndicators
 import dev.anilbeesetti.nextplayer.feature.player.ui.SubtitleConfiguration
+import dev.anilbeesetti.nextplayer.feature.player.ui.UpNextOverlay
 import dev.anilbeesetti.nextplayer.feature.player.ui.preview.rememberPreviewPlayer
 import dev.anilbeesetti.nextplayer.feature.player.utils.PlayerApi
 import kotlin.time.Duration.Companion.seconds
@@ -326,7 +325,7 @@ internal fun MediaPlayerContent(
 )
 @Composable
 private fun MediaPlayerContentPreview() {
-    NextPlayerTheme(darkTheme = true) {
+    NextPlayerTheme {
         MediaPlayerContent(
             player = rememberPreviewPlayer(),
             state = PlayerUiState(),
