@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.AppSettingsAlt
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Audiotrack
+import androidx.compose.material.icons.rounded.BatteryStd
 import androidx.compose.material.icons.rounded.BrightnessHigh
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -73,6 +74,7 @@ import androidx.compose.material.icons.rounded.PriorityHigh
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Replay10
 import androidx.compose.material.icons.rounded.ResetTv
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.ScreenRotationAlt
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelectAll
@@ -83,13 +85,11 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Style
-import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.SwipeVertical
-import androidx.compose.material.icons.rounded.BatteryStd
-import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Timelapse
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Title
@@ -227,6 +227,41 @@ object NextIcons {
                         fill = SolidColor(Color.Black),
                     )
                 }
+            }
+            .build()
+    }
+
+    /** Material Symbols "tv_guide" (rounded), for the Live TV programme guide. */
+    val TvGuide: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "TvGuide",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 960f,
+            viewportHeight = 960f,
+        )
+            .apply {
+                addPath(
+                    pathData = addPathNodes(
+                        "M200,840Q167,840 143.5,816.5Q120,793 120,760L120,200" +
+                            "Q120,167 143.5,143.5Q167,120 200,120L760,120Q793,120 816.5,143.5" +
+                            "Q840,167 840,200L840,760Q840,793 816.5,816.5Q793,840 760,840" +
+                            "L200,840ZM200,760L760,760Q760,760 760,760Q760,760 760,760L760,200" +
+                            "Q760,200 760,200Q760,200 760,200L200,200Q200,200 200,200" +
+                            "Q200,200 200,200L200,760Q200,760 200,760Q200,760 200,760ZM200,200" +
+                            "L200,200Q200,200 200,200Q200,200 200,200L200,760Q200,760 200,760" +
+                            "Q200,760 200,760L200,760Q200,760 200,760Q200,760 200,760L200,200" +
+                            "Q200,200 200,200Q200,200 200,200ZM320,400L320,600" +
+                            "Q320,617 331.5,628.5Q343,640 360,640Q377,640 388.5,628.5" +
+                            "Q400,617 400,600L400,400L470,400L551,616Q555,627 564.5,633.5" +
+                            "Q574,640 586,640L614,640Q626,640 635.5,633.5Q645,627 649,616" +
+                            "L737,382Q745,359 731.5,339.5Q718,320 694,320Q679,320 666.5,329" +
+                            "Q654,338 649,352L600,500L549,347Q545,335 534.5,327.5" +
+                            "Q524,320 511,320L240,320Q223,320 211.5,331.5Q200,343 200,360" +
+                            "Q200,377 211.5,388.5Q223,400 240,400L320,400Z",
+                    ),
+                    fill = SolidColor(Color.Black),
+                )
             }
             .build()
     }

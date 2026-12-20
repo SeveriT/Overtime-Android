@@ -7,13 +7,22 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -32,7 +41,6 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.material.icons.rounded.ViewTimeline
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -81,6 +89,7 @@ import dev.anilbeesetti.nextplayer.core.ui.components.LocalNavigationBottomPaddi
 import dev.anilbeesetti.nextplayer.core.ui.components.NextSegmentedListItem
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
 import dev.anilbeesetti.nextplayer.core.ui.components.TopLevelFabKey
+import dev.anilbeesetti.nextplayer.core.ui.components.isCompactHeight
 import dev.anilbeesetti.nextplayer.core.ui.designsystem.NextIcons
 import dev.anilbeesetti.nextplayer.feature.iptv.model.Channel
 import dev.anilbeesetti.nextplayer.feature.iptv.screens.FavouriteStar
@@ -147,77 +156,135 @@ private fun LiveTvContent(
     }
     val bottomPadding = LocalNavigationBottomPadding.current
 
-    Scaffold(
-        topBar = {
-            NextTopAppBar(
-                title = stringResource(R.string.live_tv),
-                fontWeight = FontWeight.Bold,
-                actions = {
-                    if (state.sources.isNotEmpty()) {
-                        IconButton(
-                            onClick = viewModel::toggleGuide,
-                            shapes = IconButtonDefaults.shapes(),
+    // A phone held sideways folds the title bar, the group row and the search field into one row.
+    val compact = isCompactHeight()
+    val topActions: @Composable RowScope.() -> Unit = {
+        if (state.sources.isNotEmpty()) {
+            IconButton(
+                onClick = viewModel::toggleGuide,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    if (state.showGuide) {
+                        Icons.AutoMirrored.Rounded.List
+                    } else {
+                        NextIcons.TvGuide
+                    },
+                    contentDescription = stringResource(
+                        if (state.showGuide) {
+                            R.string.live_tv_show_list
+                        } else {
+                            R.string.live_tv_show_guide
+                        },
+                    ),
+                )
+            }
+        }
+        if (state.sources.isNotEmpty()) {
+            IconButton(
+                onClick = actions.openSources,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.ViewList,
+                    contentDescription = stringResource(R.string.iptv_sources),
+                )
+            }
+        }
+        if (state.sources.isNotEmpty()) {
+            IconButton(
+                onClick = { viewModel.refreshAll() },
+                shapes = IconButtonDefaults.shapes(),
+                enabled = !state.busy,
+            ) {
+                // While playlists or guides update, the button turns into the M3
+                // Expressive loading indicator (the shape-morphing ring).
+                if (state.busy) {
+                    LoadingIndicator(
+                        modifier = Modifier.size(32.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                } else {
+                    Icon(
+                        Icons.Rounded.Refresh,
+                        contentDescription = stringResource(R.string.live_tv_refresh),
+                    )
+                }
+            }
+        }
+        // Always there, as on NextPlayer's other main screens.
+        IconButton(
+            onClick = actions.openSettings,
+            shapes = IconButtonDefaults.shapes(),
+        ) {
+            Icon(
+                NextIcons.Settings,
+                contentDescription = stringResource(R.string.settings),
+            )
+        }
+    }
+    val searchField: @Composable (Modifier) -> Unit = { modifier ->
+        OutlinedTextField(
+            value = state.query,
+            onValueChange = viewModel::search,
+            placeholder = {
+                Text(
+                    stringResource(
+                        if (state.group ==
+                            null
                         ) {
-                            Icon(
-                                if (state.showGuide) {
-                                    Icons.AutoMirrored.Rounded.List
-                                } else {
-                                    Icons.Rounded.ViewTimeline
-                                },
-                                contentDescription = stringResource(
-                                    if (state.showGuide) {
-                                        R.string.live_tv_show_list
-                                    } else {
-                                        R.string.live_tv_show_guide
-                                    },
-                                ),
-                            )
-                        }
-                    }
-                    if (state.sources.isNotEmpty()) {
-                        IconButton(
-                            onClick = actions.openSources,
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.ViewList,
-                                contentDescription = stringResource(R.string.iptv_sources),
-                            )
-                        }
-                    }
-                    if (state.sources.isNotEmpty()) {
-                        IconButton(
-                            onClick = { viewModel.refreshAll() },
-                            shapes = IconButtonDefaults.shapes(),
-                            enabled = !state.busy,
-                        ) {
-                            // While playlists or guides update, the button turns into the M3
-                            // Expressive loading indicator (the shape-morphing ring).
-                            if (state.busy) {
-                                LoadingIndicator(
-                                    modifier = Modifier.size(32.dp),
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            } else {
-                                Icon(
-                                    Icons.Rounded.Refresh,
-                                    contentDescription = stringResource(R.string.live_tv_refresh),
-                                )
-                            }
-                        }
-                    }
-                    // Always there, as on NextPlayer's other main screens.
-                    IconButton(
-                        onClick = actions.openSettings,
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
+                            R.string.live_tv_search
+                        } else {
+                            R.string.live_tv_search_group
+                        },
+                    ),
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    Icons.Rounded.Search,
+                    contentDescription = null,
+                )
+            },
+            trailingIcon = if (state.query.isNotEmpty()) {
+                {
+                    IconButton(onClick = {
+                        viewModel.search("")
+                    }) {
                         Icon(
-                            NextIcons.Settings,
-                            contentDescription = stringResource(R.string.settings),
+                            Icons.Rounded.Close,
+                            contentDescription = stringResource(
+                                R.string.live_tv_clear_search,
+                            ),
                         )
                     }
-                },
-            )
+                }
+            } else {
+                null
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(28.dp),
+            modifier = modifier,
+        )
+    }
+
+    Scaffold(
+        topBar = {
+            if (compact) {
+                CompactHeader(
+                    group = state.group,
+                    showSearch = state.sources.isNotEmpty(),
+                    onBack = viewModel::backToGroups,
+                    searchField = searchField,
+                    actions = topActions,
+                )
+            } else {
+                NextTopAppBar(
+                    title = stringResource(R.string.live_tv),
+                    fontWeight = FontWeight.Bold,
+                    actions = topActions,
+                )
+            }
         },
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) { padding ->
@@ -270,7 +337,7 @@ private fun LiveTvContent(
                 }
                 // Back from a group returns to the group list, as on Windows.
                 BackHandler(enabled = state.group != null) { viewModel.backToGroups() }
-                state.group?.let { group ->
+                state.group?.takeIf { !compact }?.let { group ->
                     Row(
                         Modifier.fillMaxWidth().padding(
                             start = 4.dp,
@@ -299,51 +366,14 @@ private fun LiveTvContent(
                         )
                     }
                 }
-                OutlinedTextField(
-                    value = state.query,
-                    onValueChange = viewModel::search,
-                    placeholder = {
-                        Text(
-                            stringResource(
-                                if (state.group ==
-                                    null
-                                ) {
-                                    R.string.live_tv_search
-                                } else {
-                                    R.string.live_tv_search_group
-                                },
-                            ),
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            Icons.Rounded.Search,
-                            contentDescription = null,
-                        )
-                    },
-                    trailingIcon = if (state.query.isNotEmpty()) {
-                        {
-                            IconButton(onClick = {
-                                viewModel.search("")
-                            }) {
-                                Icon(
-                                    Icons.Rounded.Close,
-                                    contentDescription = stringResource(
-                                        R.string.live_tv_clear_search,
-                                    ),
-                                )
-                            }
-                        }
-                    } else {
-                        null
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(28.dp),
-                    modifier = Modifier.fillMaxWidth().padding(
-                        horizontal = 12.dp,
-                        vertical = 4.dp,
-                    ),
-                )
+                if (!compact) {
+                    searchField(
+                        Modifier.fillMaxWidth().padding(
+                            horizontal = 12.dp,
+                            vertical = 4.dp,
+                        ),
+                    )
+                }
                 state.status?.let { status ->
                     Text(
                         when (status) {
@@ -477,6 +507,74 @@ private fun LiveTvContent(
                 }
             }
         }
+    }
+}
+
+/**
+ * The Live TV header on a phone held sideways: the group (or the tab's name), the search field and the
+ * buttons share one row, so the channels and the guide keep most of the short screen.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun CompactHeader(
+    group: String?,
+    showSearch: Boolean,
+    onBack: () -> Unit,
+    searchField: @Composable (Modifier) -> Unit,
+    actions: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(
+                // The rail already keeps the start side clear of the cutout.
+                WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                    .only(WindowInsetsSides.Top + WindowInsetsSides.End),
+            )
+            .padding(
+                start = 4.dp,
+                end = 8.dp,
+                top = 4.dp,
+                bottom = 4.dp,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (group != null) {
+            IconButton(
+                onClick = onBack,
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = stringResource(R.string.live_tv_back_to_groups),
+                )
+            }
+            Text(
+                groupLabel(group),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 200.dp).padding(end = 8.dp),
+            )
+        } else {
+            Text(
+                stringResource(R.string.live_tv),
+                style = MaterialTheme.typography.titleLargeEmphasized,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                modifier = Modifier.padding(
+                    start = 12.dp,
+                    end = 12.dp,
+                ),
+            )
+        }
+        if (showSearch) {
+            searchField(Modifier.weight(1f))
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
+        actions()
     }
 }
 

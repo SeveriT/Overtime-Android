@@ -31,6 +31,12 @@ fun NextTopAppBar(
         title = title,
         navigationIcon = navigationIcon,
         actions = actions,
+        // Overtime: a slimmer bar when the screen is short (phone held sideways).
+        expandedHeight = if (isCompactHeight()) {
+            COMPACT_TOP_BAR_HEIGHT
+        } else {
+            TopAppBarDefaults.TopAppBarExpandedHeight
+        },
         colors = colors,
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 8.dp),
@@ -66,3 +72,5 @@ fun NextTopAppBar(
         modifier = modifier,
     )
 }
+
+private val COMPACT_TOP_BAR_HEIGHT = 48.dp
