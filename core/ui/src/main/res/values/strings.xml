@@ -189,6 +189,7 @@
     <string name="double_tap">Double tap gesture</string>
     <string name="double_tap_description">Select double tap gesture action</string>
     <string name="error_playing_video">Error: Can\'t play video</string>
+    <string name="live_channel_error">Can\'t play this channel</string>
     <string name="fast_seek">Fast seeking</string>
     <string name="fast_seek_description">Seek to nearest key frame instead of exact one.</string>
     <string name="grant_permission">Grant Permission</string>

@@ -363,6 +363,15 @@ class PlayerService : MediaSessionService() {
                 reason,
             )
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) return
+            // Overtime: after a channel (or video) failed, the player stays stopped; moving to another
+            // one (next/previous, the channel list, keys) starts that one instead of leaving it idle.
+            mediaSession?.player?.let { player ->
+                if (mediaItem != null && player.playerError != null &&
+                    player.playbackState == Player.STATE_IDLE
+                ) {
+                    player.prepare()
+                }
+            }
             val sourceReload =
                 mediaItem?.mediaId == pendingSourceReloadId && pendingSourceReloadId != null
             pendingSourceReloadId = null

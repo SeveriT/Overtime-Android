@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -42,6 +43,7 @@ import dev.anilbeesetti.nextplayer.feature.player.state.rememberTapGestureState
 import dev.anilbeesetti.nextplayer.feature.player.state.rememberVideoZoomAndContentScaleState
 import dev.anilbeesetti.nextplayer.feature.player.state.rememberVolumeAndBrightnessGestureState
 import dev.anilbeesetti.nextplayer.feature.player.state.rememberVolumeState
+import dev.anilbeesetti.nextplayer.feature.player.ui.LiveChannelError
 import dev.anilbeesetti.nextplayer.feature.player.ui.PlayerErrorDialogs
 import dev.anilbeesetti.nextplayer.feature.player.ui.PlayerGestures
 import dev.anilbeesetti.nextplayer.feature.player.ui.PlayerStatusOverlay
@@ -193,6 +195,7 @@ internal fun MediaPlayerContent(
         }
     }
 
+    val isLiveTv = rememberIsLiveTv(player)
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (pictureInPictureState != null) {
             PlayerContentFrame(
@@ -234,11 +237,15 @@ internal fun MediaPlayerContent(
             player = player,
             visible = !controlsVisibilityState.controlsVisible &&
                 pictureInPictureState?.isInPictureInPictureMode != true,
-            isLive = rememberIsLiveTv(player),
+            isLive = isLiveTv,
             showPlaybackTime = playerPreferences.showOsdPlaybackTime,
             showBattery = playerPreferences.showOsdBattery,
             showClock = playerPreferences.showOsdClock,
         )
+        // Overtime: a live channel that can't be played says so in the picture (no dialog in the way).
+        if (isLiveTv && errorState.playbackError != null) {
+            LiveChannelError(modifier = Modifier.align(Alignment.Center))
+        }
         MediaPlayerControls(
             player = player,
             state = state,
@@ -296,7 +303,7 @@ internal fun MediaPlayerContent(
     if (api?.suppressErrorMessage != true) {
         PlayerErrorDialogs(
             decoderRecoveryState = state.decoderServiceState.recoveryState,
-            playbackError = errorState.playbackError,
+            playbackError = errorState.playbackError.takeUnless { isLiveTv },
             hasNextMediaItem = player.hasNextMediaItem(),
             onTryDecoderFallback = { onAction(PlayerAction.TryDecoderFallback) },
             onPlayNextVideo = {

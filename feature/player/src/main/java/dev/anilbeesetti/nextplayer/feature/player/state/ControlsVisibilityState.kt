@@ -9,9 +9,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.listen
 import dev.anilbeesetti.nextplayer.feature.player.extensions.toggleSystemBars
+import dev.anilbeesetti.nextplayer.feature.player.utils.isApiLive
 import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -55,13 +57,26 @@ class ControlsVisibilityState(
 ) {
     private var autoHideControlsJob: Job? = null
 
-    var controlsVisible: Boolean by mutableStateOf(value = true)
+    /** Overtime: the item last seen here, to notice when a new live channel starts. */
+    private var lastItemKey: String? = player.currentMediaItem?.itemKey()
+
+    // Overtime: a live channel opens straight to the picture, without the controls on top.
+    var controlsVisible: Boolean by mutableStateOf(
+        value =
+            player.currentMediaItem?.isApiLive != true,
+    )
         private set
 
     var controlsLocked: Boolean by mutableStateOf(value = false)
         private set
 
     fun showControls(duration: Duration = hideAfter) {
+        // Overtime: switching channel (next/previous, keys, the channel list) asks for the controls
+        // straight after the switch; a new live channel keeps them hidden instead.
+        if (liveChannelJustStarted()) {
+            hideControls()
+            return
+        }
         controlsVisible = true
         autoHideControls(duration = duration)
     }
@@ -89,13 +104,26 @@ class ControlsVisibilityState(
     }
 
     suspend fun observe() {
+        if (liveChannelJustStarted()) hideControls()
         player.listen { events ->
+            if (events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION) && liveChannelJustStarted()) {
+                hideControls()
+            }
             if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) {
                 if (player.isPlaying) {
                     autoHideControls()
                 }
             }
         }
+    }
+
+    /** True once for each new item, when it is a live channel. */
+    private fun liveChannelJustStarted(): Boolean {
+        val item = player.currentMediaItem ?: return false
+        val key = item.itemKey()
+        if (key == lastItemKey) return false
+        lastItemKey = key
+        return item.isApiLive
     }
 
     private fun autoHideControls(duration: Duration = hideAfter) {
@@ -109,3 +137,7 @@ class ControlsVisibilityState(
         }
     }
 }
+
+/** Overtime: which item this is (its stream URL), to tell a real channel switch from an update. */
+internal fun MediaItem.itemKey(): String =
+    mediaId.ifEmpty { requestMetadata.mediaUri?.toString().orEmpty() }
