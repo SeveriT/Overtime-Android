@@ -50,6 +50,8 @@ class PlayerPreferencesViewModel(
 
             is PlayerPreferencesUiEvent.ToggleAutoplay -> toggleAutoplay()
 
+            is PlayerPreferencesUiEvent.ToggleFastSeeking -> toggleFastSeeking()
+
             is PlayerPreferencesUiEvent.ToggleTunneledPlayback -> toggleTunneledPlayback()
 
             is PlayerPreferencesUiEvent.ToggleAutoPip -> toggleAutoPip()
@@ -120,6 +122,14 @@ class PlayerPreferencesViewModel(
     private fun toggleAutoPip() {
         viewModelScope.launch {
             preferencesRepository.updatePlayerPreferences { it.copy(autoPip = !it.autoPip) }
+        }
+    }
+
+    private fun toggleFastSeeking() {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences {
+                it.copy(enableFastSeeking = !it.enableFastSeeking)
+            }
         }
     }
 
@@ -214,6 +224,7 @@ sealed interface PlayerPreferencesUiEvent {
     data class ShowDialog(val value: PlayerPreferenceDialog?) : PlayerPreferencesUiEvent
     data class UpdatePlaybackResume(val resume: Resume) : PlayerPreferencesUiEvent
     data object ToggleAutoplay : PlayerPreferencesUiEvent
+    data object ToggleFastSeeking : PlayerPreferencesUiEvent
     data object ToggleTunneledPlayback : PlayerPreferencesUiEvent
     data object ToggleAutoPip : PlayerPreferencesUiEvent
     data object ToggleAutoBackgroundPlay : PlayerPreferencesUiEvent

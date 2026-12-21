@@ -39,6 +39,7 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.ForwardingRenderer
 import androidx.media3.exoplayer.Renderer
+import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
@@ -90,6 +91,7 @@ import dev.anilbeesetti.nextplayer.feature.player.extensions.ffmpegExtraction
 import dev.anilbeesetti.nextplayer.feature.player.extensions.getManuallySelectedTrackIndex
 import dev.anilbeesetti.nextplayer.feature.player.extensions.positionMs
 import dev.anilbeesetti.nextplayer.feature.player.extensions.reloadCurrentMediaItem
+import dev.anilbeesetti.nextplayer.feature.player.extensions.seekToExactPosition
 import dev.anilbeesetti.nextplayer.feature.player.extensions.setExtras
 import dev.anilbeesetti.nextplayer.feature.player.extensions.setIsScrubbingModeEnabled
 import dev.anilbeesetti.nextplayer.feature.player.extensions.subtitleDelayMilliseconds
@@ -126,6 +128,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
@@ -397,7 +401,7 @@ class PlayerService : MediaSessionService() {
                     metadata.positionMs?.takeIf {
                         mediaItem.hasApiPosition || playerPreferences.resume == Resume.YES
                     }?.let {
-                        mediaSession?.player?.seekTo(it)
+                        mediaSession?.player?.seekToExactPosition(positionMs = it)
                     }
                 }
             }
@@ -859,9 +863,9 @@ class PlayerService : MediaSessionService() {
                         index + 1,
                         updatedItem,
                     )
-                    player.seekTo(
-                        index + 1,
-                        player.currentPosition,
+                    player.seekToExactPosition(
+                        mediaItemIndex = index + 1,
+                        positionMs = player.currentPosition,
                     )
                     player.removeMediaItem(index)
                     return@future SessionResult(SessionResult.RESULT_SUCCESS)
@@ -1334,6 +1338,7 @@ class PlayerService : MediaSessionService() {
                         DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
                     ).build(),
             )
+            .setSeekParameters(seekParameters(playerPreferences.enableFastSeeking))
             .setMediaSourceFactory(
                 ExternalAudioMediaSourceFactory(
                     ApiMediaSourceFactory(
@@ -1370,6 +1375,12 @@ class PlayerService : MediaSessionService() {
                 }
             }
 
+        serviceScope.launch {
+            preferencesRepository.playerPreferences
+                .map { it.enableFastSeeking }
+                .distinctUntilChanged()
+                .collect { player.setSeekParameters(seekParameters(it)) }
+        }
         decoderManager.attach(player = player)
         player.addAnalyticsListener(decoderAnalyticsListener)
         // Overtime: the player screen's stream info panel reads decoder counters from this player
@@ -1485,6 +1496,9 @@ class PlayerService : MediaSessionService() {
         applicationScope.launch(start = CoroutineStart.UNDISPATCHED) { dataSourceFactory.release() }
         serviceScope.cancel()
     }
+
+    private fun seekParameters(fastSeeking: Boolean): SeekParameters =
+        if (fastSeeking) SeekParameters.CLOSEST_SYNC else SeekParameters.EXACT
 
     private fun Long.validDurationOrNull(): Long? = takeIf { it != C.TIME_UNSET && it >= 0 }
 
