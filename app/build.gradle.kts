@@ -7,6 +7,20 @@ plugins {
     alias(libs.plugins.koin.compiler)
 }
 
+// Overtime's own release key. The key file and its password stay out of the repository: they are
+// set in ~/.gradle/gradle.properties (overtime.signing.storeFile, .storePassword, .keyAlias).
+fun signingProperty(name: String): String? =
+    providers.gradleProperty("overtime.signing.$name").orNull
+val overtimeKeyFile = signingProperty("storeFile")
+
+// Why the release key can't be used, or null when it is set up.
+val overtimeKeyMissing: String? = when {
+    overtimeKeyFile == null -> "overtime.signing.storeFile is not set in ~/.gradle/gradle.properties"
+    !file(overtimeKeyFile).isFile -> "the key file $overtimeKeyFile does not exist"
+    signingProperty("storePassword") == null -> "overtime.signing.storePassword is not set in ~/.gradle/gradle.properties"
+    else -> null
+}
+
 android {
     namespace = "dev.anilbeesetti.nextplayer"
 
@@ -37,13 +51,8 @@ android {
         targetCompatibility = JavaVersion.toVersion(libs.versions.android.jvm.get().toInt())
     }
 
-    // Overtime's own release key. The key file and its password stay out of the repository: they are
-    // set in ~/.gradle/gradle.properties (overtime.signing.storeFile, .storePassword, .keyAlias).
-    fun signingProperty(name: String): String? =
-        providers.gradleProperty("overtime.signing.$name").orNull
-    val overtimeKeyFile = signingProperty("storeFile")
     signingConfigs {
-        if (overtimeKeyFile != null) {
+        if (overtimeKeyMissing == null && overtimeKeyFile != null) {
             create("overtime") {
                 storeFile = file(overtimeKeyFile)
                 storePassword = signingProperty("storePassword")
@@ -61,13 +70,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // The shared Next Player test key (app/debug.keystore) is only a stand-in for local builds:
-            // never publish an APK signed with it.
-            val overtimeKey = signingConfigs.findByName("overtime")
-            if (overtimeKey == null) {
-                logger.warn("Overtime release key not set up: signing with the shared test key")
-            }
-            signingConfig = overtimeKey ?: signingConfigs.getByName("debug")
+            // Only ever Overtime's own key: without it the release build fails (see preReleaseBuild below)
+            // instead of falling back to the shared Next Player test key (app/debug.keystore).
+            signingConfig = signingConfigs.findByName("overtime")
         }
 
         getByName("debug") {
@@ -130,6 +135,17 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.fromTarget(libs.versions.android.jvm.get()))
+    }
+}
+
+// Stop any release build (assemble, bundle, install) early when Overtime's release key isn't set up,
+// so a release can never be signed with the test key or come out unsigned. Debug builds don't need it.
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    val problem = overtimeKeyMissing
+    doFirst {
+        if (problem != null) {
+            throw GradleException("Overtime release key not set up: $problem")
+        }
     }
 }
 
