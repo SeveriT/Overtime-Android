@@ -133,6 +133,45 @@ fun PlaybackOverlay(
     compactModifier: Modifier = Modifier,
     playerPreferences: PlayerPreferences = PlayerPreferences(),
 ) {
+    // Overtime: the app is dark-only, so Now playing sits on the dark surface instead of the bright primary container.
+    val scheme = MaterialTheme.colorScheme
+    MaterialTheme(
+        colorScheme = scheme.copy(
+            primaryContainer = scheme.surfaceContainer,
+            onPrimaryContainer = scheme.onSurface,
+        ),
+    ) {
+        PlaybackOverlayContentHost(
+            compactBottom = compactBottom,
+            compactStart = compactStart,
+            hidden = hidden,
+            expansionRequest = expansionRequest,
+            focusRequester = focusRequester,
+            onCompactHeightChanged = onCompactHeightChanged,
+            onVisibilityChanged = onVisibilityChanged,
+            onExpandedChanged = onExpandedChanged,
+            modifier = modifier,
+            compactModifier = compactModifier,
+            playerPreferences = playerPreferences,
+        )
+    }
+}
+
+@androidx.annotation.OptIn(UnstableApi::class)
+@Composable
+private fun PlaybackOverlayContentHost(
+    compactBottom: Dp,
+    compactStart: Dp,
+    hidden: Boolean,
+    expansionRequest: Long,
+    focusRequester: FocusRequester,
+    onCompactHeightChanged: (Dp) -> Unit,
+    onVisibilityChanged: (Boolean) -> Unit,
+    onExpandedChanged: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    compactModifier: Modifier = Modifier,
+    playerPreferences: PlayerPreferences = PlayerPreferences(),
+) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var lastIntentExpansion by rememberSaveable { mutableStateOf(0L) }
     // Queue position is UI state and survives the controller reconnecting on foreground.

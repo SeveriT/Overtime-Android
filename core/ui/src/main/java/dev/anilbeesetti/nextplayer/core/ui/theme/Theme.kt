@@ -1,5 +1,6 @@
 package dev.anilbeesetti.nextplayer.core.ui.theme
 
+import androidx.compose.ui.graphics.Color
 import android.os.Build
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.compose.material3.ColorScheme
@@ -47,6 +48,18 @@ private val darkScheme = darkColorScheme(
     surfaceContainer = surfaceContainerDark,
     surfaceContainerHigh = surfaceContainerHighDark,
     surfaceContainerHighest = surfaceContainerHighestDark,
+    primaryFixed = Color(0xFF9CF1EE),
+    primaryFixedDim = Color(0xFF80D5D2),
+    onPrimaryFixed = Color(0xFF00201F),
+    onPrimaryFixedVariant = Color(0xFF00504E),
+    secondaryFixed = Color(0xFFCCE8E6),
+    secondaryFixedDim = Color(0xFFB0CCCA),
+    onSecondaryFixed = Color(0xFF041F1F),
+    onSecondaryFixedVariant = Color(0xFF324B4A),
+    tertiaryFixed = Color(0xFFD2E4FF),
+    tertiaryFixedDim = Color(0xFFB1C8E8),
+    onTertiaryFixed = Color(0xFF021D35),
+    onTertiaryFixedVariant = Color(0xFF324863),
 )
 
 private val mediumContrastDarkColorScheme = darkColorScheme(
@@ -85,6 +98,18 @@ private val mediumContrastDarkColorScheme = darkColorScheme(
     surfaceContainer = surfaceContainerDarkMediumContrast,
     surfaceContainerHigh = surfaceContainerHighDarkMediumContrast,
     surfaceContainerHighest = surfaceContainerHighestDarkMediumContrast,
+    primaryFixed = Color(0xFF9CF1EE),
+    primaryFixedDim = Color(0xFF80D5D2),
+    onPrimaryFixed = Color(0xFF00201F),
+    onPrimaryFixedVariant = Color(0xFF00504E),
+    secondaryFixed = Color(0xFFCCE8E6),
+    secondaryFixedDim = Color(0xFFB0CCCA),
+    onSecondaryFixed = Color(0xFF041F1F),
+    onSecondaryFixedVariant = Color(0xFF324B4A),
+    tertiaryFixed = Color(0xFFD2E4FF),
+    tertiaryFixedDim = Color(0xFFB1C8E9),
+    onTertiaryFixed = Color(0xFF021D35),
+    onTertiaryFixedVariant = Color(0xFF324863),
 )
 
 private val highContrastDarkColorScheme = darkColorScheme(
@@ -123,6 +148,18 @@ private val highContrastDarkColorScheme = darkColorScheme(
     surfaceContainer = surfaceContainerDarkHighContrast,
     surfaceContainerHigh = surfaceContainerHighDarkHighContrast,
     surfaceContainerHighest = surfaceContainerHighestDarkHighContrast,
+    primaryFixed = Color(0xFF9DF1ED),
+    primaryFixedDim = Color(0xFF80D5D1),
+    onPrimaryFixed = Color(0xFF00201F),
+    onPrimaryFixedVariant = Color(0xFF00504E),
+    secondaryFixed = Color(0xFFCBE8E6),
+    secondaryFixedDim = Color(0xFFB0CCCA),
+    onSecondaryFixed = Color(0xFF041F1F),
+    onSecondaryFixedVariant = Color(0xFF314B4A),
+    tertiaryFixed = Color(0xFFDBE3F2),
+    tertiaryFixedDim = Color(0xFFBFC7D5),
+    onTertiaryFixed = Color(0xFF141C27),
+    onTertiaryFixedVariant = Color(0xFF3F4753),
 )
 
 /**
