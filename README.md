@@ -17,7 +17,7 @@ Get the latest APK from [Releases](https://github.com/SeveriT/Overtime-Android/r
 - **Continue watching** for movies and series
 - **Trakt**: your watchlist in Movies & series, scrobbling and watched history (sign in with your own Trakt API app in Settings)
 - **Six colour themes** on a dark design, or your wallpaper's colours
-- **Next Player's video player**: local videos, network shares and streams, hardware and software decoding, subtitles and picture-in-picture
+- **Next Player's video player**: local videos, network shares and streams, hardware and software decoding, subtitles, picture-in-picture and Chromecast
 
 ## Credits
 

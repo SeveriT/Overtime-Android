@@ -16,8 +16,8 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // Overtime: its own app id, so it installs alongside Next Player.
         applicationId = "fi.severi.overtime"
-        versionCode = 1131
-        versionName = "1.13.1"
+        versionCode = 1140
+        versionName = "1.14.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
