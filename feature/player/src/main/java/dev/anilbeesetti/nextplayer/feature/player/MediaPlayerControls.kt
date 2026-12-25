@@ -3,14 +3,19 @@
 package dev.anilbeesetti.nextplayer.feature.player
 
 import android.content.ContentResolver
+import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Cast
+import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -31,11 +36,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.MediaController
 import dev.anilbeesetti.nextplayer.core.common.extensions.getMediaContentUri
 import dev.anilbeesetti.nextplayer.core.common.extensions.isTelevision
 import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.core.ui.components.requestFocusUntilLanded
 import dev.anilbeesetti.nextplayer.core.ui.components.thenIf
+import dev.anilbeesetti.nextplayer.feature.player.service.CustomCommands
+import dev.anilbeesetti.nextplayer.feature.player.service.PlaybackConnection
+import dev.anilbeesetti.nextplayer.feature.player.service.PlaybackPresentation
+import dev.anilbeesetti.nextplayer.feature.player.service.setAudioOutput
 import dev.anilbeesetti.nextplayer.feature.player.state.ControlsVisibilityState
 import dev.anilbeesetti.nextplayer.feature.player.state.SeekGestureState
 import dev.anilbeesetti.nextplayer.feature.player.state.TapGestureState
@@ -76,10 +86,12 @@ internal fun MediaPlayerControls(
     dynamicRangeLabelRes: Int? = null,
     onHdrEnabledChange: ((Boolean) -> Unit)? = null,
     canConvertDolbyVision: Boolean = false,
+    sessionExtras: Bundle = Bundle.EMPTY,
 ) {
     val playerPreferences = state.playerPreferences
     val metadataState = rememberMetadataState(player = player)
     val mediaPresentationState = rememberMediaPresentationState(player = player)
+    val controller = player as? MediaController
     var overlayView by remember { mutableStateOf<OverlayView?>(value = null) }
     val progressState = rememberVisiblePlaybackProgress(
         player = player,
@@ -97,12 +109,17 @@ internal fun MediaPlayerControls(
         seekIncrementMs = playerPreferences.seekIncrement.seconds.inWholeMilliseconds,
         dpadUpDown = dpadUpDown,
     )
+    val presentation = PlaybackPresentation.from(sessionExtras)
+    val audioOutput = sessionExtras.getInt(
+        CustomCommands.AUDIO_OUTPUT_KEY,
+        CustomCommands.SYSTEM_AUDIO_OUTPUT,
+    )
     LaunchedEffect(metadataState.mediaId) {
         if (overlayView == OverlayView.CHAPTERS) overlayView = null
     }
 
     LaunchedEffect(isInPictureInPicture) {
-        if (isInPictureInPicture && overlayView == OverlayView.PLAYBACK_STATS) overlayView = null
+        if (isInPictureInPicture) overlayView = null
     }
 
     fun showOverlay(overlay: OverlayView) {
@@ -173,6 +190,8 @@ internal fun MediaPlayerControls(
     CompositionLocalProvider(
         LocalControlsVisibilityState provides controlsVisibilityState,
         LocalUseMaterialYouControls provides playerPreferences.useMaterialYouControls,
+        LocalQueueArtworkAspectRatio provides
+            artworkAspectRatio(playerPreferences.queueArtworkStyle),
     ) {
         BoxWithConstraints(
             modifier = modifier
@@ -194,7 +213,8 @@ internal fun MediaPlayerControls(
                         }
                 },
         ) {
-            val inlineActionCount = inlineTopActionCount(maxWidth)
+            val castSlots = if (controller != null) 1 else 0
+            val inlineActionCount = (inlineTopActionCount(maxWidth) - castSlots).coerceAtLeast(0)
             if (mediaPresentationState.showBufferingIndicator) {
                 LoadingIndicator(
                     Modifier
@@ -232,10 +252,16 @@ internal fun MediaPlayerControls(
                     chaptersState = chaptersState,
                     isPipSupported = isPipSupported,
                     onShowOverlay = ::showOverlay,
+                    showOutputAction = controller != null && !isTv,
                     onBackClick = { onAction(PlayerAction.NavigateUp) },
                     onPlayInBackgroundClick = { onAction(PlayerAction.PlayInBackground) },
                     onToggleTimeDisplay = { onAction(PlayerAction.ToggleTimeDisplay) },
                     onPictureInPictureClick = onPictureInPictureClick,
+                    outputIcon = if (presentation.connection == PlaybackConnection.CAST) {
+                        Icons.Rounded.CastConnected
+                    } else {
+                        Icons.Rounded.Cast
+                    },
                     middleControlsModifier = Modifier.thenIf(condition = isTv) {
                         focusRequester(focusRequester = middleControlsFocusRequester)
                             .onFocusChanged { isMiddleControlsFocused = it.hasFocus }
@@ -299,6 +325,15 @@ internal fun MediaPlayerControls(
                 },
                 onVideoContentScaleChanged =
                     videoZoomAndContentScaleState::onVideoContentScaleChanged,
+                outputContent = {
+                    PlaybackOutputContent(
+                        presentation = presentation,
+                        audioOutput = audioOutput,
+                        onAudioOutput = { controller?.setAudioOutput(it) },
+                        controller = controller,
+                        modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp),
+                    )
+                },
             )
         }
     }

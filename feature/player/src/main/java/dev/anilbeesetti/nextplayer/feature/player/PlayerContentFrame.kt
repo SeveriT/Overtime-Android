@@ -8,12 +8,18 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CastConnected
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect as ComposeRect
 import androidx.compose.ui.graphics.Color
@@ -21,6 +27,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.media3.common.DeviceInfo
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.PlayerSurface
@@ -28,11 +37,13 @@ import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
 import androidx.media3.ui.compose.modifiers.resizeWithContentScale
 import androidx.media3.ui.compose.state.rememberPresentationState
 import dev.anilbeesetti.nextplayer.core.model.VideoContentScale
+import dev.anilbeesetti.nextplayer.core.ui.R
 import dev.anilbeesetti.nextplayer.feature.player.extensions.toContentScale
 import dev.anilbeesetti.nextplayer.feature.player.state.CuesState
 import dev.anilbeesetti.nextplayer.feature.player.state.PictureInPictureState
 import dev.anilbeesetti.nextplayer.feature.player.state.SubtitlePositionState
 import dev.anilbeesetti.nextplayer.feature.player.state.VideoZoomAndContentScaleState
+import dev.anilbeesetti.nextplayer.feature.player.state.rememberDeviceInfo
 import dev.anilbeesetti.nextplayer.feature.player.ui.ShutterView
 import dev.anilbeesetti.nextplayer.feature.player.ui.SubtitleConfiguration
 import dev.anilbeesetti.nextplayer.feature.player.ui.SubtitleView
@@ -59,6 +70,7 @@ fun PlayerContentFrame(
     } else {
         videoZoomAndContentScaleState.videoContentScale
     }
+    val deviceInfo = rememberDeviceInfo(player)
     val videoModifier = Modifier
         .resizeWithContentScale(
             contentScale = contentScale.toContentScale(),
@@ -102,12 +114,21 @@ fun PlayerContentFrame(
             .fillMaxSize()
             .onGloballyPositioned { frameBounds = it.boundsInWindow() },
     ) {
-        if (videoVisible) {
-            PlayerSurface(
-                player = player,
-                modifier = videoModifier,
-                surfaceType = SURFACE_TYPE_SURFACE_VIEW,
+        if (deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) {
+            Icon(
+                Icons.Outlined.CastConnected,
+                contentDescription = stringResource(R.string.cast_to_device),
+                tint = Color.White,
+                modifier = Modifier.align(Alignment.Center).size(72.dp),
             )
+        } else if (videoVisible) {
+            key(deviceInfo) {
+                PlayerSurface(
+                    player = player,
+                    modifier = videoModifier,
+                    surfaceType = SURFACE_TYPE_SURFACE_VIEW,
+                )
+            }
         }
 
         AnimatedVisibility(
@@ -122,15 +143,19 @@ fun PlayerContentFrame(
                     .background(Color.Black.copy(alpha = 0.3f)),
             )
         }
-        SubtitleView(
-            bitmapModifier = videoModifier,
-            cuesState = cuesState,
-            positionState = subtitlePositionState,
-            isInPictureInPictureMode = inPip,
-            configuration = subtitleConfiguration,
-        )
+        if (deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_LOCAL) {
+            SubtitleView(
+                bitmapModifier = videoModifier,
+                cuesState = cuesState,
+                positionState = subtitlePositionState,
+                isInPictureInPictureMode = inPip,
+                configuration = subtitleConfiguration,
+            )
+        }
 
-        if (videoVisible && presentationState.coverSurface) {
+        if (deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_LOCAL &&
+            videoVisible && presentationState.coverSurface
+        ) {
             ShutterView()
         }
     }

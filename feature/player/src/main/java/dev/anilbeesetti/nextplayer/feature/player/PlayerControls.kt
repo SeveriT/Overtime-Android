@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -57,9 +58,11 @@ fun PlayerControls(
     onPlayInBackgroundClick: () -> Unit,
     onToggleTimeDisplay: () -> Unit,
     onPictureInPictureClick: () -> Unit,
+    outputIcon: ImageVector,
     modifier: Modifier = Modifier,
     middleControlsModifier: Modifier = Modifier,
     dynamicRangeLabelRes: Int? = null,
+    showOutputAction: Boolean,
 ) {
     val isLiveTv = rememberIsLiveTv(player)
     Box(
@@ -86,6 +89,12 @@ fun PlayerControls(
                     onInfoClick = { onShowOverlay(OverlayView.STREAM_INFO) },
                     onMoreClick = { onShowOverlay(OverlayView.MORE_OPTIONS) },
                     onBackClick = onBackClick,
+                    onOutputClick = if (showOutputAction) {
+                        { onShowOverlay(OverlayView.OUTPUT) }
+                    } else {
+                        null
+                    },
+                    outputIcon = outputIcon,
                 )
             }
             Spacer(modifier = Modifier.weight(weight = 1f))

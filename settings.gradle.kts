@@ -30,6 +30,7 @@ providers.gradleProperty("nextlibPath").orNull?.let { nextlibPath ->
 
 rootProject.name = "Overtime-Android"
 include(":app")
+include(":cast")
 include(":core:common")
 include(":core:data")
 include(":core:database")
