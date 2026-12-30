@@ -14,10 +14,12 @@ fun signingProperty(name: String): String? =
 val overtimeKeyFile = signingProperty("storeFile")
 
 // Why the release key can't be used, or null when it is set up.
+val signingPropertiesFile = "~/.gradle/gradle.properties"
 val overtimeKeyMissing: String? = when {
-    overtimeKeyFile == null -> "overtime.signing.storeFile is not set in ~/.gradle/gradle.properties"
+    overtimeKeyFile == null -> "overtime.signing.storeFile is not set in $signingPropertiesFile"
     !file(overtimeKeyFile).isFile -> "the key file $overtimeKeyFile does not exist"
-    signingProperty("storePassword") == null -> "overtime.signing.storePassword is not set in ~/.gradle/gradle.properties"
+    signingProperty("storePassword") == null ->
+        "overtime.signing.storePassword is not set in $signingPropertiesFile"
     else -> null
 }
 
